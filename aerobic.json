@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-27",
+ "updated": "2026-11-28",
  "source": "Strava API (nightly sync)",
  "thresholds": {
   "aet": 130,
@@ -50,6 +50,19 @@
  ],
  "activities": [
   {
+   "id": "21147870561",
+   "date": "2026-11-27",
+   "name": "Afternoon Walk",
+   "sport": "Walk",
+   "mi": 1.9,
+   "moving_min": 49.5,
+   "elapsed_min": 56.0,
+   "vert_ft": 203,
+   "avg_hr": 73,
+   "hr_note": "HR looked like a sensor dropout; excluded from zone totals",
+   "rpe_checked": "2026-11-28"
+  },
+  {
    "id": "21124943728",
    "date": "2026-11-25",
    "name": "Afternoon Walk",
@@ -65,7 +78,7 @@
     0.0,
     0.0
    ],
-   "rpe_checked": "2026-11-27"
+   "rpe_checked": "2026-11-28"
   },
   {
    "id": "21125700021",
@@ -85,7 +98,7 @@
     0.0
    ],
    "vert_desc": 1816,
-   "rpe_checked": "2026-11-27"
+   "rpe_checked": "2026-11-28"
   },
   {
    "id": "21102932723",
@@ -645,7 +658,7 @@
    "sport": "RockClimbing",
    "name": "Boulder & Top Rope",
    "minutes": 94.2,
-   "rpe_checked": "2026-11-27"
+   "rpe_checked": "2026-11-28"
   },
   {
    "id": "20914207776",
@@ -653,7 +666,7 @@
    "sport": "WeightTraining",
    "name": "Afternoon Weight Training",
    "minutes": 39.0,
-   "rpe_checked": "2026-11-27"
+   "rpe_checked": "2026-11-28"
   },
   {
    "id": "20835457878",
