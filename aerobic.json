@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29",
+ "updated": "2026-11-30",
  "source": "Strava API (nightly sync)",
  "thresholds": {
   "aet": 130,
@@ -60,7 +60,7 @@
    "vert_ft": 203,
    "avg_hr": 73,
    "hr_note": "HR looked like a sensor dropout; excluded from zone totals",
-   "rpe_checked": "2026-11-29"
+   "rpe_checked": "2026-11-30"
   },
   {
    "id": "21124943728",
@@ -658,15 +658,14 @@
    "sport": "RockClimbing",
    "name": "Boulder & Top Rope",
    "minutes": 94.2,
-   "rpe_checked": "2026-11-29"
+   "rpe_checked": "2026-11-30"
   },
   {
    "id": "20914207776",
    "date": "2026-11-08",
    "sport": "WeightTraining",
    "name": "Afternoon Weight Training",
-   "minutes": 39.0,
-   "rpe_checked": "2026-11-29"
+   "minutes": 39.0
   },
   {
    "id": "20835457878",
