@@ -50,6 +50,26 @@
  ],
  "activities": [
   {
+   "id": "21184312855",
+   "date": "2026-11-30",
+   "name": "Incline tread",
+   "sport": "Walk",
+   "mi": 2.266,
+   "moving_min": 40.1,
+   "elapsed_min": 40.1,
+   "vert_ft": 0,
+   "indoor": true,
+   "avg_hr": 124,
+   "zones_min": [
+    2.4,
+    37.3,
+    0.4,
+    0.0
+   ],
+   "setting": "3.2 mph · 10%",
+   "rpe_checked": "2026-11-30"
+  },
+  {
    "id": "21147870561",
    "date": "2026-11-27",
    "name": "Afternoon Walk",
@@ -652,6 +672,14 @@
   }
  ],
  "sessions": [
+  {
+   "id": "21184104983",
+   "date": "2026-11-30",
+   "sport": "WeightTraining",
+   "name": "Evening Weight Training",
+   "minutes": 26.1,
+   "rpe_checked": "2026-11-30"
+  },
   {
    "id": "21089403692",
    "date": "2026-11-22",

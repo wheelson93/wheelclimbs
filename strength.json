@@ -4,6 +4,82 @@
  "bodyweight_source": "Strava profile",
  "sessions": [
   {
+   "id": "21184104983",
+   "date": "2026-11-30",
+   "name": "Evening Weight Training",
+   "sport": "WeightTraining",
+   "minutes": 26.1,
+   "entries": [
+    {
+     "raw": "Pull-up 1x 6, 6, 4, 3 no weight added",
+     "key": "pullup",
+     "name": "Pull-up",
+     "cat": "pull",
+     "added_kg": 0.0,
+     "sets": 1,
+     "reps": 6,
+     "total": 6
+    },
+    {
+     "raw": "Low row 40 lbs each hand 4x6",
+     "key": "low_row",
+     "name": "Low row",
+     "cat": "pull",
+     "per_side": true,
+     "unit": "lb",
+     "load_kg": 18.14,
+     "sets": 4,
+     "reps": 6,
+     "total": 24
+    },
+    {
+     "raw": "Leaning shoulder shrug 4x6 @61lbs both sides",
+     "key": "shoulder",
+     "name": "Shoulder accessory",
+     "cat": "push",
+     "unit": "lb",
+     "load_kg": 27.67,
+     "sets": 4,
+     "reps": 6,
+     "total": 24
+    },
+    {
+     "raw": "Arnold press 30lbs 2x6, 1x4",
+     "key": "ohp",
+     "name": "Overhead press",
+     "cat": "push",
+     "unit": "lb",
+     "load_kg": 13.61,
+     "sets": 2,
+     "reps": 6,
+     "total": 12
+    },
+    {
+     "raw": "Drop to 25 lbs then 1x6",
+     "key": "drop_to",
+     "name": "Drop to",
+     "cat": "other",
+     "unit": "lb",
+     "load_kg": 11.34,
+     "sets": 1,
+     "reps": 6,
+     "total": 6
+    },
+    {
+     "raw": "Prone shoulder rotations 4x6 at 10lbs",
+     "key": "shoulder",
+     "name": "Shoulder accessory",
+     "cat": "push",
+     "unit": "lb",
+     "load_kg": 4.54,
+     "sets": 4,
+     "reps": 6,
+     "total": 24
+    }
+   ],
+   "skipped": []
+  },
+  {
    "id": "20914207776",
    "date": "2026-11-08",
    "name": "Afternoon Weight Training",
