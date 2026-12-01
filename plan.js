@@ -24,7 +24,8 @@
   // ---------- phase ----------
   const PHASES = WC.phases;
   const dt = (x) => new Date(x + 'T12:00:00');
-  const phase = WC.phaseOn(iso(today));
+  // Everything that shapes the week is read as of Monday, so syncing this week's sessions doesn't rewrite the plan midweek.
+  const phase = WC.phaseOn(iso(monday));
   const nextPhase = PHASES[PHASES.indexOf(phase) + 1] || phase;
   const WK = WC.weekInfo(iso(monday)); // week of phase, deload, test week
   const deload = WK.deload, testWeek = WK.test && WK.phase === phase;
@@ -41,10 +42,10 @@
   const midMin = Math.max(40, round15(aerTarget * (1 - (phase.longShare || 0.6))));
   let longMin = Math.max(60, aerTarget - midMin);
   const vertTarget = Math.round((longMin / 60) * 600 / 100) * 100;
-  const lastTest = (D.drift_tests || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  const lastTest = (D.drift_tests || []).filter((t) => t.date < iso(monday)).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
   // Drift test every 4 weeks while AeT is more than 10% below AnT (base still building), otherwise every 6.
   const retestDays = (T.ant - T.aet) / T.ant > 0.10 ? 28 : 42;
-  const testDue = !['taper', 'peak'].includes(phase.type) && (!lastTest || lastTest.protocol !== 'test' || (today - new Date(lastTest.date + 'T12:00:00')) / DAY >= retestDays);
+  const testDue = !['taper', 'peak'].includes(phase.type) && (!lastTest || lastTest.protocol !== 'test' || (d3.timeDay.offset(monday, 6) - new Date(lastTest.date + 'T12:00:00')) / DAY >= retestDays); // due if it comes due by Sunday
   const climbTarget = phase.climbs || 2;
   const easeIn = climbs4 < 1;
 
@@ -91,7 +92,7 @@
     { name: 'Grays & Torreys from Bakerville, walking the road', mi: 13.6, vert: 5000, drive: 55, months: [6, 7, 8, 9], tip: 'Exum-sized day at altitude; start early' },
     { name: 'Boulder Skyline Traverse', mi: 16.7, vert: 5700, drive: 35, months: [5, 6, 7, 8, 9, 10], tip: 'point to point: shuttle or a ride back' },
   ];
-  const mon = today.getMonth() + 1;
+  const mon = monday.getMonth() + 1;
   const miss = (h) => (h.vert < longVert ? 1.5 : 1) * Math.abs(h.vert - longVert); // coming up short counts more than going a bit over
   const near = HIKES.filter((h) => h.months.includes(mon)).sort((a, b) => miss(a) - miss(b));
   const fit = near.filter((h) => h.vert >= longVert * 0.7 && h.vert <= longVert * 1.35);
@@ -160,7 +161,7 @@
   const legMaint = (alpineLegs && !deload ? ' Downhill legs for the Exum descent: Box Step-Downs 3 × 10 per leg, slow (3 s down), stepping off a knee-height box onto a lower step so the drop stays controlled.' : '')
     + (alpineLegs && WK.weekNo % 2 === 0 && !deload ? ' Leg maintenance (every other week): Goblet Squat 3 × 5 heavy and fast, nothing more; the carries and hill climbs do the rest.' : '');
   const lastDone = {};
-  ((ST && ST.sessions) || []).forEach((x) => (x.entries || []).forEach((e) => { if (AREAS[e.cat] && (!lastDone[e.cat] || x.date > lastDone[e.cat])) lastDone[e.cat] = x.date; }));
+  ((ST && ST.sessions) || []).forEach((x) => (x.entries || []).forEach((e) => { if (AREAS[e.cat] && x.date < iso(monday) && (!lastDone[e.cat] || x.date > lastDone[e.cat])) lastDone[e.cat] = x.date; }));
   const focus = Object.keys(AREAS).sort((a, b) => (lastDone[a] || '0').localeCompare(lastDone[b] || '0')).slice(0, 2);
   const KB = { kind: 'strength', title: `Strength · ${focus.map((k) => AREAS[k][0]).join(' + ')}${deload ? ' · deload' : buildPhase ? ' · maintenance' : ''}`,
     detail: `${deload ? 'Deload: 2 sets of each instead of 3–4, nothing to failure. ' : buildPhase ? 'Build phase, so this is maintenance: 2 sets of each instead of 4, about 35 min, nothing to failure; climbing gets the energy now. General Warm Up first (leg swings, split squats, horse stance, scap press ups, band face pulls). ' : 'About 55 min. General Warm Up first (leg swings, split squats, horse stance, scap press ups, band face pulls). '}${focus.map((k) => AREAS[k][1].replace(/^./, (c) => c.toUpperCase())).join(". ")}. Finish with ${forearmTxt} for the forearms.${legMaint}${testWeek ? boxTest : ''} Aim for about an hour. Put each exercise on its own line in the Strava description so it counts toward the benchmarks.` };
@@ -421,7 +422,7 @@
   const why = [
     `Aerobic target is ${weekAer} min${testDue ? ' (the drift test adds to the usual ' + aerTarget + ')' : ''}: your last 4 weeks averaged ${Math.round(aerMin4)} min/week. The plan adds about 20% (with a 90-min floor) so the base grows without a jump that leaves you flat for climbing.${longByVert ? ` In Build the long day is sized by its vertical instead (about 1,000 ft an hour up and 2,000 down), so it runs ${Math.round(longMin / 6) / 10} h and lifts the weekly total.` : ''}`,
     `Zone 2 on this site is everything under ${z2hi} bpm, your estimated aerobic threshold (what Training for the New Alpinism calls Zone 1). Your AeT is ${Math.round(adGap * 100)}% below your AnT (${T.ant}); ${baseReady ? 'that is within 10%, so the base can support Zone 3 hill climbs.' : 'until that gap is under about 10%, the base needs more easy volume and the plan holds off on Zone 3 hill work.'}`,
-    testDue ? `Wednesday is a drift test, not ordinary zone 2: your last check was ${lastTest ? (lastTest.protocol === 'test' ? `over ${retestDays / 7} weeks ago` : 'an informal run in ' + d3.timeFormat('%B')(new Date(lastTest.date + 'T12:00:00'))) : 'never'}, and a measured threshold makes every zone on this page accurate.` : `No drift test this week; the next one is 6 weeks after the last.`,
+    testDue ? `Wednesday is a drift test, not ordinary zone 2: your last check was ${lastTest ? (lastTest.protocol === 'test' ? `over ${retestDays / 7} weeks ago` : 'an informal run in ' + d3.timeFormat('%B')(new Date(lastTest.date + 'T12:00:00'))) : 'never'}, and a measured threshold makes every zone on this page accurate.` : `No drift test this week; the next one is ${retestDays / 7} weeks after the last.`,
     easeIn ? `Climbing has been light (${climbs4.toFixed(1)} days/week lately), so the gym day is a volume-and-falling session rather than a max effort.` : `You've been climbing about ${climbs4.toFixed(1)} days/week, so the plan holds two quality days with rest between.`,
     (dt(phase.to) - today) / DAY < 10 && nextPhase !== phase ? `This is the last stretch of ${phase.name.split(' · ')[1]}. ${nextPhase.name} starts ${d3.timeFormat('%b %-d')(dt(nextPhase.from))}.` : `Next phase: ${nextPhase.name}, from ${d3.timeFormat('%b %-d')(dt(nextPhase.from))}. Goals: ${WC.goals.exum.short} in July, ${WC.goals.g512.short} by mid-November.`,
   ];
