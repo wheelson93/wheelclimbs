@@ -1,23 +1,37 @@
 name: Sync ticks from Mountain Project
 on:
   schedule:
-    - cron: "17 10 * * *"   # nightly, ~3–4am Denver
+    - cron: "30 3 * * *"   # 9:30 pm Denver in summer (MDT)
+    - cron: "30 4 * * *"   # 9:30 pm Denver in winter (MST)
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   sync:
     runs-on: ubuntu-latest
+    env:
+      TZ: America/Denver   # so "today" in the scripts is the Denver date, not UTC
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      - name: Only run the 9:30 pm Denver one
+        if: github.event_name == 'schedule'
+        env:
+          WHICH: ${{ github.event.schedule }}
+        run: |
+          # GitHub schedules are UTC, so there's one line for MDT and one for MST; keep the one that matches today's offset.
+          # (Checks which schedule fired, not the clock, so a late start still runs.)
+          if [ "$(TZ=America/Denver date +%z)" = "-0600" ]; then WANT="30 3 * * *"; else WANT="30 4 * * *"; fi
+          if [ "$WHICH" != "$WANT" ]; then echo "Not the 9 pm Denver run; skipping."; echo "SKIP=1" >> "$GITHUB_ENV"; fi
       - name: Pull tick export
+        if: env.SKIP != '1'
         env:
           MP_PROFILE: ${{ vars.MP_PROFILE }}
         run: python3 sync_ticks.py
       - name: Commit if changed
+        if: env.SKIP != '1'
         run: |
           if git diff --quiet ticks.csv; then echo "No new ticks"; exit 0; fi
           git config user.name "wheelclimbs-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "Sync ticks from Mountain Project"
-          git push
+          git pull --rebase && git push
