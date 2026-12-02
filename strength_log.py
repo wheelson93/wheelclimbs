@@ -250,7 +250,14 @@ def parse_rpe(text):
 
 def parse_description(text, bodyweight_kg=None):
     out, skipped = [], []
-    for raw in re.split(r"[\n;]+", text or ""):
+    text = re.sub(r"[\u201c\u201d\u2018\u2019\"]", " ", text or "")  # stray quotes, e.g. pasted from notes
+    parts = []
+    for line in re.split(r"[\n;]+", text):
+        # Two exercises on one line ("... 6x30s and f3 open hang ... 6x7s"): split on " and " only when
+        # both sides carry their own numbers, so "pec and sleeper stretch" stays one line.
+        bits = re.split(r"\s+and\s+", line)
+        parts += bits if len(bits) > 1 and all(re.search(r"\d", b) for b in bits) else [line]
+    for raw in parts:
         if not raw.strip() or RPE_RE.match(raw):
             continue
         e = parse_line(raw, bodyweight_kg)
