@@ -686,7 +686,26 @@
    "sport": "RockClimbing",
    "name": "Boulder density",
    "minutes": 39.0,
-   "rpe_checked": "2026-12-01"
+   "rpe_checked": "2026-12-01",
+   "boulder": {
+    "V1": [
+     2,
+     2
+    ],
+    "V2": [
+     5,
+     6
+    ],
+    "V3": [
+     6,
+     7
+    ],
+    "V4": [
+     1,
+     1
+    ]
+   },
+   "climb_checked": "2026-12-01"
   },
   {
    "id": "21184104983",
@@ -702,7 +721,44 @@
    "sport": "RockClimbing",
    "name": "Boulder & Top Rope",
    "minutes": 94.2,
-   "rpe_checked": "2026-12-01"
+   "rpe_checked": "2026-12-01",
+   "boulder": {
+    "V1": [
+     2,
+     2
+    ],
+    "V2": [
+     2,
+     2
+    ],
+    "V3": [
+     1,
+     1
+    ]
+   },
+   "rope": {
+    "5.7": [
+     1,
+     1
+    ],
+    "5.8": [
+     3,
+     3
+    ],
+    "5.9": [
+     2,
+     2
+    ],
+    "5.10a": [
+     4,
+     4
+    ],
+    "5.10b": [
+     3,
+     3
+    ]
+   },
+   "climb_checked": "2026-12-01"
   },
   {
    "id": "20914207776",
@@ -716,28 +772,88 @@
    "date": "2026-11-02",
    "sport": "RockClimbing",
    "name": "Boulder",
-   "minutes": 42.6
+   "minutes": 42.6,
+   "boulder": {
+    "V1": [
+     3,
+     3
+    ],
+    "V2": [
+     2,
+     2
+    ],
+    "V3": [
+     6,
+     7
+    ]
+   },
+   "climb_checked": "2026-12-01"
   },
   {
    "id": "20703539482",
    "date": "2026-10-22",
    "sport": "RockClimbing",
    "name": "Lead & Top Rope",
-   "minutes": 155.9
+   "minutes": 155.9,
+   "rope": {
+    "5.9": [
+     1,
+     1
+    ],
+    "5.11a": [
+     1,
+     1
+    ],
+    "5.12a": [
+     0,
+     1
+    ]
+   },
+   "climb_checked": "2026-12-01"
   },
   {
    "id": "20532480572",
    "date": "2026-10-10",
    "sport": "RockClimbing",
    "name": "Lead",
-   "minutes": 140.3
+   "minutes": 140.3,
+   "rope": {
+    "5.9": [
+     2,
+     2
+    ],
+    "5.10a": [
+     2,
+     2
+    ]
+   },
+   "climb_checked": "2026-12-01"
   },
   {
    "id": "20467179191",
    "date": "2026-10-05",
    "sport": "RockClimbing",
    "name": "Boulder",
-   "minutes": 50.0
+   "minutes": 50.0,
+   "boulder": {
+    "V1": [
+     5,
+     5
+    ],
+    "V2": [
+     3,
+     3
+    ],
+    "V3": [
+     4,
+     8
+    ],
+    "V4": [
+     0,
+     1
+    ]
+   },
+   "climb_checked": "2026-12-01"
   },
   {
    "id": "20425395997",
@@ -751,7 +867,26 @@
    "date": "2026-09-22",
    "sport": "RockClimbing",
    "name": "Lead",
-   "minutes": 82.0
+   "minutes": 82.0,
+   "rope": {
+    "5.9": [
+     1,
+     1
+    ],
+    "5.10b": [
+     3,
+     3
+    ],
+    "5.10c": [
+     1,
+     1
+    ],
+    "5.11a": [
+     1,
+     1
+    ]
+   },
+   "climb_checked": "2026-12-01"
   },
   {
    "id": "20247134760",
@@ -765,14 +900,52 @@
    "date": "2026-09-19",
    "sport": "RockClimbing",
    "name": "Boulder",
-   "minutes": 71.7
+   "minutes": 71.7,
+   "boulder": {
+    "V1": [
+     4,
+     4
+    ],
+    "V2": [
+     4,
+     4
+    ],
+    "V3": [
+     4,
+     6
+    ],
+    "V4": [
+     0,
+     6
+    ]
+   },
+   "climb_checked": "2026-12-01"
   },
   {
    "id": "20164268878",
    "date": "2026-09-13",
    "sport": "RockClimbing",
    "name": "Boulder",
-   "minutes": 63.6
+   "minutes": 63.6,
+   "boulder": {
+    "V1": [
+     8,
+     8
+    ],
+    "V2": [
+     4,
+     4
+    ],
+    "V3": [
+     3,
+     5
+    ],
+    "V4": [
+     1,
+     2
+    ]
+   },
+   "climb_checked": "2026-12-01"
   },
   {
    "id": "18868848975",
@@ -786,14 +959,16 @@
    "date": "2025-01-06",
    "sport": "RockClimbing",
    "name": "Afternoon Rock Climb",
-   "minutes": 113.0
+   "minutes": 113.0,
+   "climb_checked": "2026-12-01"
   },
   {
    "id": "13258712592",
    "date": "2025-01-03",
    "sport": "RockClimbing",
    "name": "Afternoon Rock Climb",
-   "minutes": 74.3
+   "minutes": 74.3,
+   "climb_checked": "2026-12-01"
   },
   {
    "id": "13131231179",
@@ -815,6 +990,310 @@
    "sport": "WeightTraining",
    "name": "Afternoon Weight Training",
    "minutes": 13.4
+  },
+  {
+   "id": "21197853539",
+   "date": "2023-12-18",
+   "sport": "RockClimbing",
+   "name": "Boulder",
+   "minutes": 52.9,
+   "boulder": {
+    "V0": [
+     2,
+     2
+    ],
+    "V1": [
+     2,
+     2
+    ],
+    "V2": [
+     2,
+     5
+    ],
+    "V5": [
+     0,
+     3
+    ]
+   },
+   "climb_checked": "2026-12-01"
+  },
+  {
+   "id": "21197853566",
+   "date": "2023-11-26",
+   "sport": "RockClimbing",
+   "name": "Lead",
+   "minutes": 97.0,
+   "rope": {
+    "5.9": [
+     2,
+     2
+    ],
+    "5.10a": [
+     5,
+     5
+    ],
+    "5.10d": [
+     3,
+     5
+    ]
+   },
+   "climb_checked": "2026-12-01"
+  },
+  {
+   "id": "10287674417",
+   "date": "2023-11-26",
+   "sport": "RockClimbing",
+   "name": "Afternoon Rock Climb",
+   "minutes": 108.7,
+   "climb_checked": "2026-12-01"
+  },
+  {
+   "id": "21197853598",
+   "date": "2023-11-16",
+   "sport": "RockClimbing",
+   "name": "Boulder",
+   "minutes": 41.8,
+   "boulder": {
+    "V0": [
+     2,
+     2
+    ],
+    "V2": [
+     1,
+     1
+    ],
+    "V3": [
+     4,
+     4
+    ],
+    "V4": [
+     1,
+     1
+    ],
+    "V5": [
+     1,
+     6
+    ]
+   },
+   "climb_checked": "2026-12-01"
+  },
+  {
+   "id": "21197853621",
+   "date": "2023-11-07",
+   "sport": "RockClimbing",
+   "name": "Boulder",
+   "minutes": 85.2,
+   "boulder": {
+    "V2": [
+     1,
+     1
+    ],
+    "V3": [
+     1,
+     1
+    ],
+    "V4": [
+     2,
+     9
+    ],
+    "V5": [
+     2,
+     3
+    ],
+    "V6": [
+     0,
+     2
+    ]
+   },
+   "climb_checked": "2026-12-01"
+  },
+  {
+   "id": "9377969075",
+   "date": "2023-07-02",
+   "sport": "RockClimbing",
+   "name": "Lead",
+   "minutes": 0.9,
+   "rope": {
+    "5.9": [
+     3,
+     3
+    ],
+    "5.11a": [
+     0,
+     1
+    ],
+    "5.11b": [
+     0,
+     1
+    ],
+    "5.11c": [
+     0,
+     1
+    ]
+   },
+   "climb_checked": "2026-12-01"
+  },
+  {
+   "id": "9234926789",
+   "date": "2023-06-09",
+   "sport": "RockClimbing",
+   "name": "Boulder",
+   "minutes": 0.3,
+   "boulder": {
+    "V0": [
+     3,
+     3
+    ],
+    "V1": [
+     1,
+     1
+    ]
+   },
+   "climb_checked": "2026-12-01"
+  },
+  {
+   "id": "21197853636",
+   "date": "2023-06-09",
+   "sport": "RockClimbing",
+   "name": "Lead",
+   "minutes": 0.3,
+   "rope": {
+    "5.4": [
+     3,
+     3
+    ],
+    "5.6": [
+     1,
+     1
+    ],
+    "5.7": [
+     1,
+     1
+    ],
+    "5.10b": [
+     1,
+     1
+    ]
+   },
+   "climb_checked": "2026-12-01"
+  },
+  {
+   "id": "9196775213",
+   "date": "2023-06-03",
+   "sport": "RockClimbing",
+   "name": "Lead",
+   "minutes": 0.8,
+   "rope": {
+    "5.10a": [
+     1,
+     1
+    ],
+    "5.10d": [
+     1,
+     1
+    ],
+    "5.11a": [
+     0,
+     1
+    ]
+   },
+   "climb_checked": "2026-12-01"
+  },
+  {
+   "id": "9159140110",
+   "date": "2023-05-28",
+   "sport": "RockClimbing",
+   "name": "Lead",
+   "minutes": 0.6,
+   "rope": {
+    "5.10b": [
+     1,
+     1
+    ],
+    "5.10c": [
+     1,
+     1
+    ]
+   },
+   "climb_checked": "2026-12-01"
+  },
+  {
+   "id": "9128317977",
+   "date": "2023-05-23",
+   "sport": "RockClimbing",
+   "name": "Lead",
+   "minutes": 0.1,
+   "rope": {
+    "5.7": [
+     2,
+     2
+    ]
+   },
+   "climb_checked": "2026-12-01"
+  },
+  {
+   "id": "9108305824",
+   "date": "2023-05-20",
+   "sport": "RockClimbing",
+   "name": "Climb",
+   "minutes": 3.3,
+   "climb_checked": "2026-12-01"
+  },
+  {
+   "id": "9108282118",
+   "date": "2023-05-20",
+   "sport": "RockClimbing",
+   "name": "Climb",
+   "minutes": 0.2,
+   "climb_checked": "2026-12-01"
+  },
+  {
+   "id": "9102275028",
+   "date": "2023-01-05",
+   "sport": "RockClimbing",
+   "name": "Boulder",
+   "minutes": 32.0,
+   "boulder": {
+    "V2": [
+     2,
+     2
+    ],
+    "V3": [
+     2,
+     2
+    ],
+    "V4": [
+     1,
+     1
+    ]
+   },
+   "climb_checked": "2026-12-01"
+  },
+  {
+   "id": "8339940474",
+   "date": "2023-01-04",
+   "sport": "RockClimbing",
+   "name": "Boulder",
+   "minutes": 102.1,
+   "boulder": {
+    "V2": [
+     1,
+     1
+    ],
+    "V3": [
+     2,
+     2
+    ],
+    "V4": [
+     3,
+     3
+    ],
+    "V5": [
+     0,
+     13
+    ]
+   },
+   "climb_checked": "2026-12-01"
   }
  ]
 }
