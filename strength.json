@@ -1,8 +1,30 @@
 {
- "updated": "2026-11-30",
+ "updated": "2026-12-01",
  "bodyweight_kg": 81.2,
  "bodyweight_source": "Strava profile",
  "sessions": [
+  {
+   "id": "21195959587",
+   "date": "2026-12-01",
+   "name": "Hangboard",
+   "sport": "WeightTraining",
+   "minutes": 30.3,
+   "entries": [
+    {
+     "raw": "half crimp hang 20mm -50 lb  6x30s” and “f3 open hang 20mm -20lb 6x7s",
+     "key": "hang",
+     "name": "Hangboard",
+     "cat": "pull",
+     "grip": "f3",
+     "edge_mm": 20.0,
+     "unit": "lb",
+     "added_kg": -22.68,
+     "sets": 6,
+     "secs": 30.0
+    }
+   ],
+   "skipped": []
+  },
   {
    "id": "21184104983",
    "date": "2026-11-30",
