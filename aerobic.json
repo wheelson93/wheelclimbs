@@ -681,6 +681,14 @@
    "rpe_checked": "2026-12-01"
   },
   {
+   "id": "21197850044",
+   "date": "2026-12-01",
+   "sport": "RockClimbing",
+   "name": "Boulder density",
+   "minutes": 39.0,
+   "rpe_checked": "2026-12-01"
+  },
+  {
    "id": "21184104983",
    "date": "2026-11-30",
    "sport": "WeightTraining",
