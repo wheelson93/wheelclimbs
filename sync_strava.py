@@ -110,13 +110,24 @@ def main():
             break
         page += 1
 
+    # Climbing sessions only, back to 2023 (older than the 2-year window above), for the bouldering records.
+    hist_after, page = int(datetime(2023, 1, 1).timestamp()), 1
+    while True:
+        batch = http(f"{API}/athlete/activities?after={hist_after}&before={after}&per_page=100&page={page}", token=tok)
+        raw += [r for r in batch if (r.get("sport_type") or r.get("type")) == "RockClimbing"]
+        if len(batch) < 100:
+            break
+        page += 1
+
     OTHER = {"RockClimbing": "climb", "WeightTraining": "strength", "Workout": "strength", "HighIntensityIntervalTraining": "strength", "Crossfit": "strength", "Yoga": "mobility"}
     sessions = {x["id"]: x for x in data.get("sessions", [])}
     new = 0
     for r in raw:
         if (r.get("sport_type") or r.get("type")) in OTHER and not DRIFT_RE.search(r.get("name", "")) and r.get("elapsed_time", 0) < 14400:
-            sessions[str(r["id"])] = {"id": str(r["id"]), "date": r["start_date_local"][:10], "sport": r.get("sport_type") or r.get("type"),
-                                      "name": r.get("name", ""), "minutes": round(r.get("moving_time", 0) / 60, 1)}
+            x = sessions.get(str(r["id"]), {})
+            x.update({"id": str(r["id"]), "date": r["start_date_local"][:10], "sport": r.get("sport_type") or r.get("type"),
+                      "name": r.get("name", ""), "minutes": round(r.get("moving_time", 0) / 60, 1)})
+            sessions[str(r["id"])] = x
         sport, aid, name = r.get("sport_type") or r.get("type"), str(r["id"]), r.get("name", "")
         is_drift, is_ant = bool(DRIFT_RE.search(name)), bool(ANT_RE.search(name))
         if sport not in AEROBIC and not (is_drift or is_ant):
@@ -181,6 +192,7 @@ def main():
                      aet_basis=f"{d['date']} drift test drifted {d['pa_hr_drift_pct']}% at {d['start_hr']} bpm, so AeT is below that; ~{est} until the next test.")
 
     effort_pass(list(known.values()) + list(sessions.values()), tok)
+    climb_pass(sessions.values(), tok)
     for d in tests.values():  # show the treadmill setting on the drift-test card
         if known.get(d["id"], {}).get("setting"):
             d["setting"] = known[d["id"]]["setting"]
@@ -230,6 +242,47 @@ def effort_pass(items, tok, days=21, cap=40):
         a["rpe_checked"] = date.today().isoformat()
         time.sleep(0.5)
     print(f"Effort: {calls} activities checked for RPE")
+
+
+GRADE_LINE = re.compile(r"^\s*(V\d{1,2}|5\.\d{1,2}[abcd]?)\s*:\s*(.+)$")
+SEND, TRY = "\U0001F7E2", ("\U0001F7E1", "\U0001F534", "\U0001F7E0", "\U0001F535", "\U0001F7E3", "\u26AA", "\u26AB")
+
+
+def parse_climb_log(text):
+    """Climbing-log summary lines like "V3: 🟢🟢🟡" (green = sent, other colours = tried, not sent).
+    Returns {"boulder": {"V3": [sends, tries]}, "rope": {"5.10a": [sends, tries]}}."""
+    out = {"boulder": {}, "rope": {}}
+    for line in (text or "").splitlines():
+        m = GRADE_LINE.match(line)
+        if not m:
+            continue
+        sends = m.group(2).count(SEND)
+        tries = sends + sum(m.group(2).count(c) for c in TRY)
+        if tries:
+            kind = "boulder" if m.group(1).startswith("V") else "rope"
+            out[kind][m.group(1)] = [sends, tries]
+    return {k: v for k, v in out.items() if v}
+
+
+def climb_pass(items, tok, cap=60):
+    """Read the grade-by-grade log from climbing-session descriptions (once, and again for 3 days in case it's edited)."""
+    fresh = (date.today() - timedelta(days=3)).isoformat()
+    calls = 0
+    for a in sorted(items, key=lambda x: x["date"], reverse=True):
+        if a.get("sport") != "RockClimbing" or calls >= cap or ("climb_checked" in a and a["date"] < fresh):
+            continue
+        try:
+            det = http(f"{API}/activities/{a['id']}", token=tok)
+        except Exception as e:  # noqa: BLE001
+            print(f"::notice::Couldn't read climbing session {a['id']} ({e})")
+            continue
+        calls += 1
+        for k in ("boulder", "rope"):
+            a.pop(k, None)
+        a.update(parse_climb_log(det.get("description") or ""))
+        a["climb_checked"] = date.today().isoformat()
+        time.sleep(0.5)
+    print(f"Climbing log: {calls} sessions read")
 
 
 def sync_strength(raw, other, tok, path="strength.json"):

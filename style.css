@@ -341,3 +341,13 @@ svg text{fill:var(--muted);font-family:var(--f);font-weight:600}
 .did-item .k{align-self:center}
 .did-item .k-aerobic{background:var(--c2)}.did-item .k-climb{background:var(--c0)}.did-item .k-strength{background:var(--c1)}.did-item .k-drift{background:var(--c3)}
 .did-for{grid-column:2;font-size:12px;color:var(--ok);font-weight:700}
+
+/* bouldering sessions */
+#boulder .tiles{margin:6px 0 14px}
+.bs-box{max-height:none}
+#bs-table{font-size:13px}
+#bs-table td,#bs-table th{white-space:nowrap;padding:7px 5px}
+#bs-table th{font-weight:600}
+#bs-tiles .sub{white-space:normal}
+@media (max-width:560px){#bs-tiles .tile:last-child{grid-column:auto}}
+.bs-rec{color:var(--ok);font-weight:800}

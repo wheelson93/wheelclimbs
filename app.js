@@ -96,6 +96,51 @@
     });
   })();
 
+  // ---------- bouldering sessions (from the climbing log in Strava descriptions) ----------
+  (async function () {
+    let A;
+    try { A = await (await fetch('aerobic.json')).json(); } catch (e) { return; }
+    const rows = (A.sessions || []).filter((x) => x.boulder).map((x) => {
+      const g = Object.entries(x.boulder).map(([v, [s, t]]) => ({ v: Number(v.slice(1)), s, t }));
+      const sends = d3.sum(g, (d) => d.s), tries = d3.sum(g, (d) => d.t), pts = d3.sum(g, (d) => d.v * d.s);
+      const sent = g.filter((d) => d.s > 0);
+      // Density only where the whole session was bouldering and the timer ran (some imported logs have no real duration).
+      const dens = !x.rope && x.minutes >= 15 && sends ? (pts / x.minutes) * 60 : null;
+      return { date: x.date, minutes: x.minutes, sends, tries, pts, max: sent.length ? d3.max(sent, (d) => d.v) : null, avg: sends ? pts / sends : null, dens };
+    }).filter((r) => r.sends).sort((a, b) => (a.date < b.date ? 1 : -1));
+    const card = $('#boulder');
+    if (!rows.length) { card.hidden = true; return; }
+    const day = (s) => d3.timeFormat('%b %-d, %Y')(new Date(s + 'T12:00:00'));
+    // Record = best value; ties go to the earliest session that reached it.
+    const rec = (k) => rows.filter((r) => r[k] != null).reduce((m, r) => (!m || r[k] > m[k] || (r[k] === m[k] && r.date < m.date) ? r : m), null);
+    const latest = rows[0];
+    const defs = [
+      ['max', 'Hardest send', (v) => 'V' + v],
+      ['pts', 'Most V points', (v) => fmt(v)],
+      ['avg', 'Best average grade', (v) => 'V' + v.toFixed(1)],
+      ['dens', 'Best density', (v) => Math.round(v) + '/hr'],
+    ];
+    const best = {};
+    $('#bs-tiles').replaceChildren(...defs.map(([k, lab, f]) => {
+      const r = (best[k] = rec(k)), t = el('div', 'tile');
+      const now = latest[k] != null ? f(latest[k]) : '—';
+      t.append(el('div', 'lab', lab), el('div', 'num', r ? f(r[k]) : '—'),
+        el('div', 'sub', r ? (r === latest ? `${day(r.date)} · latest session` : `${day(r.date)} · latest ${now}`) : 'No data yet'));
+      return t;
+    }));
+    const tb = $('#bs-table tbody');
+    tb.replaceChildren(...rows.slice(0, 10).map((r) => {
+      const tr = el('tr');
+      const cell = (k, txt) => { const td = el('td', best[k] === r ? 'bs-rec' : null, txt); return td; };
+      tr.append(el('td', null, d3.timeFormat('%b %-d %y')(new Date(r.date + 'T12:00:00')).replace(/ (\d\d)$/, " '$1")),
+        el('td', null, r.minutes >= 15 ? Math.round(r.minutes) + 'm' : '—'),
+        el('td', null, `${r.sends}/${r.tries}`),
+        cell('max', r.max != null ? 'V' + r.max : '—'), cell('pts', String(r.pts)),
+        cell('avg', r.avg != null ? 'V' + r.avg.toFixed(1) : '—'), cell('dens', r.dens != null ? String(Math.round(r.dens)) : '—'));
+      return tr;
+    }));
+  })();
+
   // ---------- to-do ----------
   (function () {
     const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
