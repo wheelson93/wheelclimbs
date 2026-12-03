@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01",
+ "updated": "2026-12-02",
  "source": "Strava API (nightly sync)",
  "thresholds": {
   "aet": 130,
@@ -67,7 +67,7 @@
     0.0
    ],
    "setting": "3.2 mph · 10%",
-   "rpe_checked": "2026-12-01"
+   "rpe_checked": "2026-12-02"
   },
   {
    "id": "21147870561",
@@ -678,7 +678,7 @@
    "sport": "WeightTraining",
    "name": "Hangboard",
    "minutes": 30.3,
-   "rpe_checked": "2026-12-01"
+   "rpe_checked": "2026-12-02"
   },
   {
    "id": "21197850044",
@@ -686,7 +686,8 @@
    "sport": "RockClimbing",
    "name": "Boulder density",
    "minutes": 39.0,
-   "rpe_checked": "2026-12-01",
+   "rpe_checked": "2026-12-02",
+   "climb_checked": "2026-12-02",
    "boulder": {
     "V1": [
      2,
@@ -704,8 +705,7 @@
      1,
      1
     ]
-   },
-   "climb_checked": "2026-12-01"
+   }
   },
   {
    "id": "21184104983",
@@ -713,7 +713,7 @@
    "sport": "WeightTraining",
    "name": "Evening Weight Training",
    "minutes": 26.1,
-   "rpe_checked": "2026-12-01"
+   "rpe_checked": "2026-12-02"
   },
   {
    "id": "21089403692",
