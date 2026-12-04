@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02",
+ "updated": "2026-12-03",
  "source": "Strava API (nightly sync)",
  "thresholds": {
   "aet": 130,
@@ -67,7 +67,7 @@
     0.0
    ],
    "setting": "3.2 mph · 10%",
-   "rpe_checked": "2026-12-02"
+   "rpe_checked": "2026-12-03"
   },
   {
    "id": "21147870561",
@@ -673,12 +673,28 @@
  ],
  "sessions": [
   {
+   "id": "21210364742",
+   "date": "2026-12-02",
+   "sport": "Workout",
+   "name": "McGill big 3 Low back/core",
+   "minutes": 12.4,
+   "rpe_checked": "2026-12-03"
+  },
+  {
+   "id": "21210540332",
+   "date": "2026-12-02",
+   "sport": "Yoga",
+   "name": "Flexibility",
+   "minutes": 27.0,
+   "rpe_checked": "2026-12-03"
+  },
+  {
    "id": "21195959587",
    "date": "2026-12-01",
    "sport": "WeightTraining",
    "name": "Hangboard",
    "minutes": 30.3,
-   "rpe_checked": "2026-12-02"
+   "rpe_checked": "2026-12-03"
   },
   {
    "id": "21197850044",
@@ -686,8 +702,8 @@
    "sport": "RockClimbing",
    "name": "Boulder density",
    "minutes": 39.0,
-   "rpe_checked": "2026-12-02",
-   "climb_checked": "2026-12-02",
+   "rpe_checked": "2026-12-03",
+   "climb_checked": "2026-12-03",
    "boulder": {
     "V1": [
      2,
@@ -713,7 +729,7 @@
    "sport": "WeightTraining",
    "name": "Evening Weight Training",
    "minutes": 26.1,
-   "rpe_checked": "2026-12-02"
+   "rpe_checked": "2026-12-03"
   },
   {
    "id": "21089403692",

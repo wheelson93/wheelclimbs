@@ -1,8 +1,75 @@
 {
- "updated": "2026-12-02",
+ "updated": "2026-12-03",
  "bodyweight_kg": 81.2,
  "bodyweight_source": "Strava profile",
  "sessions": [
+  {
+   "id": "21210364742",
+   "date": "2026-12-02",
+   "name": "McGill big 3 Low back/core",
+   "sport": "Workout",
+   "minutes": 12.4,
+   "entries": [],
+   "skipped": []
+  },
+  {
+   "id": "21210540332",
+   "date": "2026-12-02",
+   "name": "Flexibility",
+   "sport": "Yoga",
+   "minutes": 27.0,
+   "entries": [
+    {
+     "raw": "Horse stance 3x30 sec",
+     "key": "horse_stance",
+     "name": "Horse stance",
+     "cat": "other",
+     "sets": 3,
+     "secs": 30.0
+    },
+    {
+     "raw": "Standing pancake 3x30 sec",
+     "key": "pancake",
+     "name": "Pancake",
+     "cat": "mobility",
+     "sets": 3,
+     "secs": 30.0
+    },
+    {
+     "raw": "Couch stretch 2x 60 sec",
+     "key": "couch_stretch",
+     "name": "Couch stretch",
+     "cat": "other",
+     "sets": 2,
+     "secs": 60.0
+    },
+    {
+     "raw": "Standing pancake 2x 60sec",
+     "key": "pancake",
+     "name": "Pancake",
+     "cat": "mobility",
+     "sets": 2,
+     "secs": 60.0
+    },
+    {
+     "raw": "Pigeon (90/90 stretch) 2x 60sec",
+     "key": "pigeon",
+     "name": "Pigeon (",
+     "cat": "other",
+     "sets": 2,
+     "secs": 60.0
+    },
+    {
+     "raw": "Side split 2x 60sec",
+     "key": "side_split",
+     "name": "Side split",
+     "cat": "mobility",
+     "sets": 2,
+     "secs": 60.0
+    }
+   ],
+   "skipped": []
+  },
   {
    "id": "21195959587",
    "date": "2026-12-01",
