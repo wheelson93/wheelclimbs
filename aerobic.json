@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04",
+ "updated": "2026-12-05",
  "source": "Strava API (nightly sync)",
  "thresholds": {
   "aet": 130,
@@ -678,7 +678,7 @@
    "sport": "Workout",
    "name": "McGill big 3 Low back/core",
    "minutes": 12.4,
-   "rpe_checked": "2026-12-04"
+   "rpe_checked": "2026-12-05"
   },
   {
    "id": "21210540332",
@@ -686,7 +686,7 @@
    "sport": "Yoga",
    "name": "Flexibility",
    "minutes": 27.0,
-   "rpe_checked": "2026-12-04"
+   "rpe_checked": "2026-12-05"
   },
   {
    "id": "21195959587",
