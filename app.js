@@ -141,6 +141,65 @@
     }));
   })();
 
+  // ---------- rope sessions (5.x lines in the same Strava climbing log) ----------
+  (async function () {
+    let A;
+    try { A = await (await fetch('aerobic.json')).json(); } catch (e) { return; }
+    // 5.9 -> 9, 5.10a -> 10, 5.10b -> 10.25 ... ; a bare 5.10 counts as 10.375 (middle of the band)
+    const num = (g) => {
+      const m = /^5\.(\d+)([abcd])?$/.exec(g); if (!m) return null;
+      const n = +m[1]; return m[2] ? n + 'abcd'.indexOf(m[2]) * 0.25 : n >= 10 ? n + 0.375 : n;
+    };
+    const name = (v) => {
+      if (v < 9.875) return '5.' + Math.min(9, Math.round(v));
+      v = Math.max(v, 10);
+      const n = Math.floor(v + 1e-9), q = Math.min(3, Math.round((v - n) / 0.25));
+      return '5.' + n + 'abcd'[q];
+    };
+    const GOAL = 12; // 5.12a
+    const rows = (A.sessions || []).filter((x) => x.rope).map((x) => {
+      const g = Object.entries(x.rope).map(([k, [s, t]]) => ({ v: num(k), s, t })).filter((d) => d.v != null);
+      const sends = d3.sum(g, (d) => d.s), tries = d3.sum(g, (d) => d.t);
+      const sent = g.filter((d) => d.s > 0);
+      return { date: x.date, minutes: x.minutes, sends, tries,
+        max: sent.length ? d3.max(sent, (d) => d.v) : null,
+        avg: sends ? d3.sum(sent, (d) => d.v * d.s) / sends : null,
+        tens: d3.sum(sent.filter((d) => d.v >= 10), (d) => d.s) };
+    }).filter((r) => r.sends).sort((a, b) => (a.date < b.date ? 1 : -1));
+    const card = $('#rope');
+    if (!rows.length) { card.hidden = true; return; }
+    const day = (s) => d3.timeFormat('%b %-d, %Y')(new Date(s + 'T12:00:00'));
+    // Average-grade record needs at least 4 routes so a 2-route day doesn't win it.
+    const rec = (k) => rows.filter((r) => r[k] != null && (k !== 'avg' || r.sends >= 4)).reduce((m, r) => (!m || r[k] > m[k] || (r[k] === m[k] && r.date < m.date) ? r : m), null);
+    const latest = rows[0], best = {};
+    const defs = [
+      ['max', 'Hardest send', name],
+      ['sends', 'Most routes', (v) => String(v)],
+      ['avg', 'Best average grade', name],
+    ];
+    const tiles = defs.map(([k, lab, f]) => {
+      const r = (best[k] = rec(k)), t = el('div', 'tile');
+      const now = latest[k] != null ? f(latest[k]) : '—';
+      t.append(el('div', 'lab', lab), el('div', 'num', r ? f(r[k]) : '—'),
+        el('div', 'sub', r ? (r === latest ? `${day(r.date)} · latest session` : `${day(r.date)} · latest ${now}`) : 'No data yet'));
+      return t;
+    });
+    const top = best.max ? best.max.max : null, steps = top != null ? Math.max(0, Math.round((GOAL - top) / 0.25)) : null;
+    const goal = el('div', 'tile');
+    goal.append(el('div', 'lab', 'To 5.12a'), el('div', 'num', steps == null ? '—' : steps === 0 ? 'Done' : String(steps)),
+      el('div', 'sub', steps == null ? '' : steps === 0 ? 'Goal grade sent' : `letter grade${steps === 1 ? '' : 's'} above your best (${name(top)})`));
+    $('#rs-tiles').replaceChildren(...tiles, goal);
+    $('#rs-table tbody').replaceChildren(...rows.slice(0, 10).map((r) => {
+      const tr = el('tr');
+      const cell = (k, txt) => el('td', best[k] === r ? 'bs-rec' : null, txt);
+      tr.append(el('td', null, d3.timeFormat("%b %-d '%y")(new Date(r.date + 'T12:00:00'))),
+        el('td', null, r.minutes >= 15 ? Math.round(r.minutes) + 'm' : '—'),
+        cell('sends', `${r.sends}/${r.tries}`), cell('max', r.max != null ? name(r.max) : '—'),
+        el('td', null, String(r.tens)), cell('avg', r.avg != null ? name(r.avg) : '—'));
+      return tr;
+    }));
+  })();
+
   // ---------- to-do ----------
   (function () {
     const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
