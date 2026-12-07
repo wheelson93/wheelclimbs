@@ -352,3 +352,22 @@ svg text{fill:var(--muted);font-family:var(--f);font-weight:600}
 @media (max-width:560px){#bs-tiles .tile:last-child,#rs-tiles .tile:last-child{grid-column:auto}}
 #rope .tiles{margin:6px 0 14px}
 .bs-rec{color:var(--ok);font-weight:800}
+
+/* week picker */
+.week-pick{margin:6px 0 4px}
+.wp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.wp-name{font-weight:700;font-size:14px;text-align:center;flex:1}
+.wp-arrow{font-size:13px;color:var(--muted);text-decoration:none;white-space:nowrap;min-width:70px}
+.wp-arrow.next{text-align:right}
+.wp-arrow.off{visibility:hidden}
+.wp-row{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.wp-chip{flex:0 0 auto;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:62px;padding:7px 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--fg);text-decoration:none;font-variant-numeric:tabular-nums}
+.wp-chip .wp-n{font-weight:800;font-size:13px}
+.wp-chip .wp-d{font-size:12px;color:var(--muted)}
+.wp-chip .wp-f{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);min-height:12px}
+.wp-chip.past{opacity:.7}
+.wp-chip.now{border-color:var(--ok)}
+.wp-chip.now .wp-f{color:var(--ok)}
+.wp-chip.on{background:linear-gradient(135deg,#ff3974,#ff9e3a);border-color:transparent;opacity:1}
+.wp-chip.on .wp-n,.wp-chip.on .wp-d,.wp-chip.on .wp-f{color:#100e1b}
+.wp-back{display:inline-block;margin-top:6px;font-size:13px}

@@ -13,7 +13,11 @@
   const DAY = 864e5;
   const iso = (d) => d3.timeFormat('%Y-%m-%d')(d);
   const today = d3.timeDay(new Date());
-  const monday = d3.timeMonday(today);
+  const curMonday = d3.timeMonday(today);
+  // ?w=YYYY-MM-DD shows any week of the season; future weeks are projected as if the plan in between gets done.
+  const wParam = new URLSearchParams(location.search).get('w');
+  const monday = wParam && /^\d{4}-\d{2}-\d{2}$/.test(wParam) ? d3.timeMonday(new Date(wParam + 'T12:00:00')) : curMonday;
+  const isFuture = monday > curMonday, isPast = monday < curMonday, isNow = !isFuture && !isPast;
   const days = d3.range(7).map((i) => d3.timeDay.offset(monday, i));
   const ticks = d3.csvParse(tickText);
   const acts = D.activities || [];
@@ -32,20 +36,34 @@
   const volFactor = deload ? 0.5 : phase.type === 'taper' ? 0.6 : phase.type === 'recover' ? 0.7 : 1;
 
   // ---------- recent load ----------
+  const round15 = (m) => Math.round(m / 15) * 15;
   const within = (dateStr, from, to) => dateStr >= iso(from) && dateStr < iso(to);
   const fourAgo = d3.timeWeek.offset(monday, -4);
-  const aerMin4 = d3.sum(acts.filter((a) => within(a.date, fourAgo, monday)), (a) => a.moving_min || 0) / 4;
+  // Weekly aerobic minutes: logged for past weeks, the planned target from this week on (memoized walk forward).
+  const wkKey = (m) => iso(m), tgtMemo = {};
+  const actualMin = (m) => d3.sum(acts.filter((a) => within(a.date, m, d3.timeWeek.offset(m, 1))), (a) => a.moving_min || 0);
+  const weekMin = (m) => (m < curMonday ? actualMin(m) : targetFor(m));
+  function targetFor(m) {
+    const k = wkKey(m); if (tgtMemo[k] != null) return tgtMemo[k];
+    const ph = WC.phaseOn(k), wi = WC.weekInfo(k);
+    const vf = wi.deload ? 0.5 : ph.type === 'taper' ? 0.6 : ph.type === 'recover' ? 0.7 : 1;
+    const avg4 = d3.sum(d3.range(1, 5), (j) => weekMin(d3.timeWeek.offset(m, -j))) / 4;
+    return (tgtMemo[k] = round15(Math.min(ph.aerCap || 360, Math.max(90, round15(avg4 * 1.2))) * vf));
+  }
+  const aerMin4 = d3.sum(d3.range(1, 5), (j) => weekMin(d3.timeWeek.offset(monday, -j))) / 4;
   const climbDates = new Set([...sessions.filter((s) => s.sport === 'RockClimbing').map((s) => s.date), ...ticks.map((t) => t.Date)]);
-  const climbs4 = [...climbDates].filter((d) => within(d, fourAgo, monday)).length / 4;
-  const round15 = (m) => Math.round(m / 15) * 15;
+  const climbs4 = isFuture ? (phase.climbs || 2) : [...climbDates].filter((d) => within(d, fourAgo, monday)).length / 4;
   const aerTarget = round15(Math.min(phase.aerCap || 360, Math.max(90, round15(aerMin4 * 1.2))) * volFactor);
   const midMin = Math.max(40, round15(aerTarget * (1 - (phase.longShare || 0.6))));
   let longMin = Math.max(60, aerTarget - midMin);
   const vertTarget = Math.round((longMin / 60) * 600 / 100) * 100;
-  const lastTest = (D.drift_tests || []).filter((t) => t.date < iso(monday)).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
   // Drift test every 4 weeks while AeT is more than 10% below AnT (base still building), otherwise every 6.
   const retestDays = (T.ant - T.aet) / T.ant > 0.10 ? 28 : 42;
-  const testDue = !['taper', 'peak'].includes(phase.type) && (!lastTest || lastTest.protocol !== 'test' || (d3.timeDay.offset(monday, 6) - new Date(lastTest.date + 'T12:00:00')) / DAY >= retestDays); // due if it comes due by Sunday
+  const dueOn = (m, lt) => !['taper', 'peak'].includes(WC.phaseOn(iso(m)).type) && (!lt || lt.protocol !== 'test' || (d3.timeDay.offset(m, 6) - new Date(lt.date + 'T12:00:00')) / DAY >= retestDays); // due if it comes due by Sunday
+  let lastTest = (D.drift_tests || []).filter((t) => t.date < iso(isFuture ? curMonday : monday)).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  // Future weeks: assume each test gets done on the Wednesday of the week it comes due.
+  if (isFuture) for (let m = curMonday; m < monday; m = d3.timeWeek.offset(m, 1)) if (dueOn(m, lastTest)) lastTest = { date: iso(d3.timeDay.offset(m, 2)), protocol: 'test' };
+  const testDue = dueOn(monday, lastTest);
   const climbTarget = phase.climbs || 2;
   const easeIn = climbs4 < 1;
 
@@ -161,7 +179,15 @@
   const legMaint = (alpineLegs && !deload ? ' Downhill legs for the Exum descent: Box Step-Downs 3 × 10 per leg, slow (3 s down), stepping off a knee-height box onto a lower step so the drop stays controlled.' : '')
     + (alpineLegs && WK.weekNo % 2 === 0 && !deload ? ' Leg maintenance (every other week): Goblet Squat 3 × 5 heavy and fast, nothing more; the carries and hill climbs do the rest.' : '');
   const lastDone = {};
-  ((ST && ST.sessions) || []).forEach((x) => (x.entries || []).forEach((e) => { if (AREAS[e.cat] && x.date < iso(monday) && (!lastDone[e.cat] || x.date > lastDone[e.cat])) lastDone[e.cat] = x.date; }));
+  const cutoff = iso(isFuture ? curMonday : monday);
+  ((ST && ST.sessions) || []).forEach((x) => (x.entries || []).forEach((e) => { if (['pull', 'push', 'core', 'legs'].includes(e.cat) && x.date < cutoff && (!lastDone[e.cat] || x.date > lastDone[e.cat])) lastDone[e.cat] = x.date; }));
+  // Future weeks: walk the rotation forward, assuming each planned strength day happens (Thursday) with the two stalest areas.
+  if (isFuture) for (let m = curMonday; m < monday; m = d3.timeWeek.offset(m, 1)) {
+    const ph = WC.phaseOn(iso(m)), wi = WC.weekInfo(iso(m));
+    if (['taper', 'peak'].includes(ph.type) || (['build1', 'build2'].includes(ph.key) && wi.weekNo % 2 === 1 && !wi.test)) continue;
+    const keys = ['pull', 'push', 'core'].concat(['base2', 'build1'].includes(ph.key) ? [] : ['legs']);
+    keys.sort((a, b) => (lastDone[a] || '0').localeCompare(lastDone[b] || '0')).slice(0, 2).forEach((k) => (lastDone[k] = iso(d3.timeDay.offset(m, 3))));
+  }
   const focus = Object.keys(AREAS).sort((a, b) => (lastDone[a] || '0').localeCompare(lastDone[b] || '0')).slice(0, 2);
   const KB = { kind: 'strength', title: `Strength · ${focus.map((k) => AREAS[k][0]).join(' + ')}${deload ? ' · deload' : buildPhase ? ' · maintenance' : ''}`,
     detail: `${deload ? 'Deload: 2 sets of each instead of 3–4, nothing to failure. ' : buildPhase ? 'Build phase, so this is maintenance: 2 sets of each instead of 4, about 35 min, nothing to failure; climbing gets the energy now. General Warm Up first (leg swings, split squats, horse stance, scap press ups, band face pulls). ' : 'About 55 min. General Warm Up first (leg swings, split squats, horse stance, scap press ups, band face pulls). '}${focus.map((k) => AREAS[k][1].replace(/^./, (c) => c.toUpperCase())).join(". ")}. Finish with ${forearmTxt} for the forearms.${legMaint}${testWeek ? boxTest : ''} Aim for about an hour. Put each exercise on its own line in the Strava description so it counts toward the benchmarks.` };
@@ -307,7 +333,7 @@
 
   // ---------- Apple Watch readiness (0–10, logged each morning by an iPhone Shortcut) ----------
   const ti = days.findIndex((d) => +d === +today);
-  const rToday = RD && RD.days ? RD.days[iso(today)] : null;
+  const rToday = isNow && RD && RD.days ? RD.days[iso(today)] : null;
   const BAND = (n) => (n >= 8 ? 'Go for it' : n >= 5 ? 'Ready' : n >= 2 ? 'Pace yourself' : 'Recover');
   let readinessNote = null;
   if (rToday != null && ti >= 0) {
@@ -342,8 +368,34 @@
   const doneLong = weekActs.some((w) => w.aerobic.some((a) => (a.moving_min || 0) >= longMin * 0.8));
 
   // ---------- header + tiles ----------
-  $('#phase-eyebrow').textContent = `${phase.name} · week ${WK.weekNo} of ${WK.weeks}${deload ? ' · deload' : ''}${testWeek ? ' · test week' : ''}`;
+  $('#phase-eyebrow').textContent = `${isFuture ? 'Planned · ' : isPast ? 'Past week · ' : ''}${phase.name} · week ${WK.weekNo} of ${WK.weeks}${deload ? ' · deload' : ''}${testWeek ? ' · test week' : ''}`;
   $('#week-title').innerHTML = `Week of <span class="grad">${d3.timeFormat('%b %-d')(monday)}</span>`;
+  document.title = `Wheel Climbs — week of ${d3.timeFormat('%b %-d')(monday)}`;
+
+  // ---------- week picker: every week of the selected phase ----------
+  const firstMon = (p) => d3.timeMonday.ceil(dt(p.from));
+  const wkLink = (m) => (+m === +curMonday ? 'plan.html' : `plan.html?w=${iso(m)}`);
+  const pIdx = PHASES.indexOf(phase), prevP = PHASES[pIdx - 1], nextP = PHASES[pIdx + 1];
+  const pick = $('#week-pick');
+  if (pick) {
+    const weeks = [];
+    for (let m = firstMon(phase); iso(m) <= phase.to; m = d3.timeWeek.offset(m, 1)) weeks.push(m);
+    const nav = el('div', 'wp-head');
+    const arrow = (p, txt, cls) => { const a = el(p ? 'a' : 'span', 'wp-arrow ' + cls + (p ? '' : ' off'), txt); if (p) { a.href = wkLink(firstMon(p)); a.title = p.name; } return a; };
+    nav.append(arrow(prevP, '‹ ' + (prevP ? prevP.name.split(' · ')[0] : ''), 'prev'), el('div', 'wp-name', phase.name), arrow(nextP, (nextP ? nextP.name.split(' · ')[0] : '') + ' ›', 'next'));
+    const row = el('div', 'wp-row');
+    weeks.forEach((m) => {
+      const wi = WC.weekInfo(iso(m));
+      const a = el('a', 'wp-chip' + (+m === +monday ? ' on' : '') + (+m === +curMonday ? ' now' : '') + (m < curMonday ? ' past' : ''));
+      a.href = wkLink(m);
+      a.append(el('span', 'wp-n', 'Wk ' + wi.weekNo), el('span', 'wp-d', d3.timeFormat('%b %-d')(m)),
+        el('span', 'wp-f', +m === +curMonday ? 'now' : wi.test ? 'test' : wi.deload ? 'deload' : ''));
+      row.append(a);
+    });
+    pick.replaceChildren(nav, row);
+    const on = row.querySelector('.on'); if (on) row.scrollLeft = on.offsetLeft - row.clientWidth / 2 + on.clientWidth / 2;
+    if (!isNow) { const back = el('a', 'wp-back', '← Back to this week'); back.href = 'plan.html'; pick.append(back); }
+  }
   $('#focus').textContent = phase.focus;
   const tile = (l, v, s, ok) => { const t = el('div', 'tile'); t.append(el('div', 'lab', l), el('div', 'num' + (ok ? ' ok' : ''), v), el('div', 'sub', s)); return t; };
   $('#targets').replaceChildren(
@@ -351,7 +403,7 @@
     tile('Climbing days', `${doneClimb} / ${climbTarget}`, climb.map((c) => c.title.split(' · ')[0].split(' + ')[0]).join(', ').slice(0, 48), doneClimb >= climbTarget),
     tile('Strength', `${doneStr} / 1`, focus.map((k) => AREAS[k][0]).join(' + '), doneStr >= 1),
     tile('Long day', doneLong ? 'Done' : `${Math.round(longMin / 6) / 10} h`, `~${longVert.toLocaleString()} ft vert${longPack ? ` · ${longPack} lb` : ""} · ${hike.name.replace(/ \(.*\)$/, '')}`, doneLong),
-    tile('Readiness', rToday != null ? `${rToday}/10` : '—', rToday != null ? BAND(rToday) : 'Not logged today', rToday != null && rToday >= 5),
+    tile('Readiness', rToday != null ? `${rToday}/10` : '—', rToday != null ? BAND(rToday) : isNow ? 'Not logged today' : 'Shown for the current week', rToday != null && rToday >= 5),
     tile(testDue ? 'Drift test' : 'Next drift test', testDue ? 'Due' : d3.timeFormat('%b %-d')(new Date(new Date(lastTest.date + 'T12:00:00').getTime() + retestDays * DAY)), testDue ? 'Wednesday slot' : `Every ${retestDays / 7} weeks`, false),
   );
 
@@ -390,7 +442,7 @@
     const main = el('div', 'pl-main');
     const h = el('div', 'pl-title'); h.append(el('span', 'k k-' + p.kind), document.createTextNode(p.title));
     main.append(h, el('div', 'pl-detail', p.detail));
-    const txt = { done: hit && hit.i !== i ? `✓ done ${dname(hit.i)}` : '✓ done', today: 'today', open: 'not done yet', rest: '', up: '' }[status];
+    const txt = { done: hit && hit.i !== i ? `✓ done ${dname(hit.i)}` : '✓ done', today: 'today', open: isPast ? 'not done' : 'not done yet', rest: '', up: '' }[status];
     const st = el('div', 'pl-status'); if (txt) st.append(el('span', 'badge ' + (status === 'done' ? 'ok' : status === 'today' ? 'due' : ''), txt));
     r.append(left, main, st); return r;
   };
@@ -416,7 +468,7 @@
       main.append(line);
     });
     r.append(left, main); return r;
-  }) : [el('p', 'note', 'Nothing logged yet this week. Strava and Mountain Project sync overnight.')]));
+  }) : [el('p', 'note', isFuture ? 'This week hasn\'t happened yet.' : isPast ? 'Nothing was logged this week.' : 'Nothing logged yet this week. Strava and Mountain Project sync overnight.')]));
 
   // ---------- why ----------
   const why = [
@@ -444,6 +496,8 @@
   why.push('Log effort: add a line like "rpe 7" to each Strava activity soon after you finish (1 = very easy, 10 = everything you had), or use Strava\'s own effort slider. The Strength tab charts weekly effort × minutes and flags sudden jumps.');
   why.push('Changing the plan: a niggle, missed sessions or real exhaustion means adjust now (drop or swap the hard session). Feeling under- or over-trained means give it 2–3 weeks before changing anything; one bad session isn\'t a reason to rewrite the plan.');
   if (readinessNote) why.unshift(readinessNote);
+  if (isFuture) why.unshift('This is a projection. Volume, the drift-test schedule and the strength rotation assume the weeks in between go as planned, so it firms up as the week gets closer. Work availability only shows once it is on the calendar.');
+  if (isPast) why.unshift('A past week, rebuilt from the data as of its Monday, with what got logged matched against it.');
   $('#why-list').replaceChildren(...why.map((t) => el('li', null, t)));
 
   // ---------- phase strip ----------
