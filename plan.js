@@ -264,7 +264,10 @@
   };
   climb = climb[phase.key] || climb.fall;
   // Test week: the first hard session becomes the full test session (fresh day, no other hard climbing that day).
-  if (testWeek) climb[0] = C('Test session', 'Fresh day, long warm-up with recruitment hangs. 1) Half crimp max hang (app: Half 4 – Hang – Max Test): 7 s on 20 mm, adding weight each go, up to 8 goes with 3 min rest; note the most you held. 2) Front-three open, same protocol, 4–6 goes. 3) 2-rep-max pull-up: up to 8 sets of 2, 3 min rest. 4) 60% repeaters: 60% of your two-arm half-crimp max (bodyweight plus added load), 7 s on / 3 s off until you can\'t hold; count reps (each rep is 10 s, so reps = total time ÷ 10). 5) Side split, once warm. Log each on its own line in Strava: "max hang test half 20mm +45lb", "max hang test f3 20mm +25lb", "2RM pull-up +50lb", "repeater test 24 reps", "side split 150cm".');
+  // Test week: testing is split over two fresh days, Tuesday (max hangs) and Thursday (pull-up, repeaters, split).
+  if (testWeek) climb[0] = C('Test day 1 · max hangs', 'Fresh day, long warm-up with recruitment hangs. 1) Half crimp max hang (app: Half 4 – Hang – Max Test): 7 s on 20 mm, adding weight each go, up to 8 goes with 3 min rest; note the most you held. 2) Front-three open, same protocol, 4–6 goes. That\'s the session: easy mileage afterwards at most, nothing hard. Log each on its own line in Strava: "max hang test half 20mm +45lb", "max hang test f3 20mm +25lb".');
+  const TESTB = C('Test day 2 · pull-up, repeaters, split', 'Rested from Tuesday, long warm-up. 1) 2-rep-max pull-up: up to 8 sets of 2, adding weight, 3 min rest. 2) 60% repeaters: 60% of Tuesday\'s two-arm half-crimp max (bodyweight plus added load), 7 s on / 3 s off until you can\'t hold; count reps (each rep is 10 s, so reps = total time ÷ 10). 3) Side split, once warm. Log each on its own line in Strava: "2RM pull-up +50lb", "repeater test 24 reps", "side split 150cm".');
+  TESTB.hard = true;
   // Deload week: roughly half volume, nothing to failure.
   climb.forEach((c) => (c.hard = c.title === 'Exum Ridge' || !/ARC|Open climbing|Fun climbing|Easy gym|Endurance intervals/.test(c.title)));
   // Warm-ups (training app Open workouts): hangboard days get FS Warm Up – Hang; other hard gym days get calisthenics + a climbing ramp.
@@ -272,14 +275,14 @@
   const FSW = 'FS Warm Up – Hang first (leg swings, split squats, horse stance, scap press ups, band face pulls, then 4 easy 10 s half-crimp hangs). ';
   const COOL = ' If time allows (under 120 min total): Warm Up and Cool Down, 14 min of lower-body stretches.';
   climb = climb.map((c) => {
-    if (!c.hard || /Exum Ridge|Test session|Outdoor|redpoint|multipitch|mountain|Project day|Project burns/i.test(c.title)) return c;
+    if (!c.hard || /Exum Ridge|Test day|Outdoor|redpoint|multipitch|mountain|Project day|Project burns/i.test(c.title)) return c;
     const hb = /^Hangboard first/.test(c.detail);
     // Easy hangs are already in FS Warm Up, so recruitment hangs start at moderate; sessions that open with ARC skip the ramp.
     const d = hb ? c.detail.replace('building from very easy to challenging', 'building from moderate to challenging') : c.detail;
     const hasArc = /^ARC /.test(d);
     return { ...c, detail: (hb ? FSW : CAL(!hasArc)) + d + COOL };
   });
-  if (deload) climb = climb.map((c) => c.title === 'Test session' ? c : ({ ...c, title: c.title + ' · deload', detail: `Deload week: if you're feeling run down, swap this for ${AB.fiveThree}. Otherwise about half the usual sets and nothing to failure; stop feeling fresh. ` + c.detail }));
+  if (deload) climb = climb.map((c) => /^Test day/.test(c.title) ? c : ({ ...c, title: c.title + ' · deload', detail: `Deload week: if you're feeling run down, swap this for ${AB.fiveThree}. Otherwise about half the usual sets and nothing to failure; stop feeling fresh. ` + c.detail }));
   // ---------- schedule around work (availability.json from the calendar) ----------
   const LONG_ = LONG, TEST = testDue ? DRIFT : MID;
   let sessionsWanted = climb.length === 3
@@ -307,6 +310,12 @@
   if (known) {
     plan = days.map((d, i) => (avail[i] === 'recover' ? REST('Recovery', 'Sleep first. If you feel good later, a 20–30 min easy walk is plenty; no training.') : avail[i] === 'none' ? REST('No training window', 'Long day at work. Nothing planned.') : null));
     const hardOn = new Set();
+    if (testWeek) {
+      // Testing goes Tuesday and Thursday unless work rules a day out; then it joins the normal placement.
+      const pin = [[1, climb[0]], [3, TESTB]];
+      sessionsWanted = sessionsWanted.filter(([, sess]) => sess !== climb[0]);
+      pin.forEach(([i, sess]) => { if (!plan[i]) { plan[i] = sess; hardOn.add(i); } else sessionsWanted.unshift(['c1', sess, true]); });
+    }
     for (const [key, sess, hard] of sessionsWanted) {
       let best = -1, bestScore = 0;
       days.forEach((d, i) => {
@@ -326,6 +335,13 @@
     const SLOT = { c1: 1, test: 2, kb: 3, c2: 4, out: 5, long: 6 };
     plan = days.map(() => null);
     sessionsWanted.forEach(([k, sess]) => { plan[SLOT[k]] = sess; });
+    if (testWeek) {
+      const kbAt = plan.findIndex((p) => p === KB);
+      plan[1] = climb[0]; plan[3] = TESTB;
+      // Friday would be a third hard day in a row after Thursday's testing, so a second gym day waits for an open day.
+      if (plan[4] && plan[4].hard) { unplaced.push(plan[4]); plan[4] = null; }
+      if (kbAt === 3) { const free = [4, 0].find((i) => !plan[i]); if (free != null) plan[free] = KB; }
+    }
     plan = plan.map((p) => p || REST('Rest / easy'));
     plan[0] = plan[0].kind === 'rest' ? REST() : plan[0];
   }
@@ -488,7 +504,7 @@
       : `Week ${WK.weekNo} of ${WK.weeks} in ${phase.name.split(' · ')[0]}. Blocks run 3 building weeks then a lighter deload week; the next one is week ${nextD}.`);
   }
   if (['base2', 'build1'].includes(phase.key)) why.push('Exum phase: the long day gets first pick of open days. If it is the only open day, make it a long approach with an easy climb at the end. Legs are out of the strength rotation; the carries and hill climbs train them.');
-  if (testWeek) why.unshift('Test week: one session is the full test (half-crimp and front-three max hangs, 2-rep-max pull-up, 60% repeaters, side split), the midweek run is a 30-min AnT time trial, and strength day opens with the box step test. Do it on a rested day; the results set your hangboard loads for the next block and show up on the Strength tab.');
+  if (testWeek) why.unshift('Test week: testing is split over two fresh days, Tuesday for the half-crimp and front-three max hangs and Thursday for the 2-rep-max pull-up, 60% repeaters (set from Tuesday\'s max) and side split. The midweek run is a 30-min AnT time trial, and strength day opens with the box step test. Keep the days around the two test days easy; the results set your hangboard loads for the next block and show up on the Strength tab.');
   if (phase.key === 'base1' && blk < 3) why.push('Route endurance first: until the last block of Base 1, the second gym day is endurance intervals you finish every set of, not power endurance. For route goals the base is built with lots of sub-failure volume; extended boulders come back in March.');
   if (buildPhase) why.push(`Build phase: the strength circuit drops to maintenance, every other week at 2 sets${WK.weekNo % 2 === 1 ? ' (none this week)' : ''}, so the energy goes into goal-specific climbing.`);
   why.push("Easy days are training, not recovery, and the usual mistake is letting them drift too hard on hills. Three checks: your heart rate rises for the first few minutes and then settles (if it keeps creeping up, slow down), you can talk in full sentences, and you're hungry as soon as you finish.");
