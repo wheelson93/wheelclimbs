@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-29",
-  "through": "2026-12-26",
+  "updated": "2026-12-06",
+  "through": "2027-01-02",
   "codes": {
     "open": "Off all day",
     "afternoon": "Free from early afternoon",
@@ -10,13 +10,6 @@
     "none": "No training window"
   },
   "days": {
-    "2026-11-23": "evening",
-    "2026-11-24": "evening",
-    "2026-11-25": "morning",
-    "2026-11-26": "recover",
-    "2026-11-27": "evening",
-    "2026-11-28": "none",
-    "2026-11-29": "open",
     "2026-11-30": "evening",
     "2026-12-01": "evening",
     "2026-12-02": "evening",
@@ -43,6 +36,13 @@
     "2026-12-23": "open",
     "2026-12-24": "evening",
     "2026-12-25": "open",
-    "2026-12-26": "open"
+    "2026-12-26": "open",
+    "2026-12-27": "open",
+    "2026-12-28": "open",
+    "2026-12-29": "evening",
+    "2026-12-30": "afternoon",
+    "2026-12-31": "evening",
+    "2027-01-01": "open",
+    "2027-01-02": "open"
   }
 }
