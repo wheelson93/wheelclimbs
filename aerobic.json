@@ -50,6 +50,45 @@
  ],
  "activities": [
   {
+   "id": "21252343629",
+   "date": "2026-12-06",
+   "name": "Morning Walk",
+   "sport": "Walk",
+   "mi": 0.065,
+   "moving_min": 1.5,
+   "elapsed_min": 1.5,
+   "vert_ft": 0,
+   "indoor": true,
+   "avg_hr": 75,
+   "zones_min": [
+    1.5,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rpe_checked": "2026-12-06"
+  },
+  {
+   "id": "21254043042",
+   "date": "2026-12-06",
+   "name": "Incline tread",
+   "sport": "Walk",
+   "mi": 3.337,
+   "moving_min": 61.0,
+   "elapsed_min": 61.0,
+   "vert_ft": 0,
+   "indoor": true,
+   "avg_hr": 114,
+   "zones_min": [
+    16.4,
+    44.7,
+    0.0,
+    0.0
+   ],
+   "setting": "3.2 mph · 10%",
+   "rpe_checked": "2026-12-06"
+  },
+  {
    "id": "21184312855",
    "date": "2026-11-30",
    "name": "Incline tread",
@@ -672,6 +711,29 @@
   }
  ],
  "sessions": [
+  {
+   "id": "21254059368",
+   "date": "2026-12-06",
+   "sport": "RockClimbing",
+   "name": "Top Rope",
+   "minutes": 102.3,
+   "rpe_checked": "2026-12-06",
+   "rope": {
+    "5.8": [
+     1,
+     1
+    ],
+    "5.10b": [
+     5,
+     5
+    ],
+    "5.10c": [
+     2,
+     2
+    ]
+   },
+   "climb_checked": "2026-12-06"
+  },
   {
    "id": "21210364742",
    "date": "2026-12-02",
