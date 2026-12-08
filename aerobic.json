@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07",
+ "updated": "2026-12-08",
  "source": "Strava API (nightly sync)",
  "thresholds": {
   "aet": 130,
@@ -66,7 +66,7 @@
     0.0,
     0.0
    ],
-   "rpe_checked": "2026-12-07"
+   "rpe_checked": "2026-12-08"
   },
   {
    "id": "21254043042",
@@ -86,7 +86,7 @@
     0.0
    ],
    "setting": "3.2 mph · 10%",
-   "rpe_checked": "2026-12-07"
+   "rpe_checked": "2026-12-08"
   },
   {
    "id": "21184312855",
@@ -717,8 +717,8 @@
    "sport": "RockClimbing",
    "name": "Top Rope",
    "minutes": 102.3,
-   "rpe_checked": "2026-12-07",
-   "climb_checked": "2026-12-07",
+   "rpe_checked": "2026-12-08",
+   "climb_checked": "2026-12-08",
    "rope": {
     "5.8": [
      1,
