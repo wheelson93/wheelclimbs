@@ -59,19 +59,44 @@ WC.fingers = function (phaseKey, wk) {
   }
 };
 // Hangboard block for a session card, one bullet per line ("\n"-separated; the plan page renders them as a list).
+// Session names are the training app's; its timer has the rest and effort.
 WC.fingerText = function (f, tests) {
   if (!f) return '';
   const T = WC.FB.tiers, t = T[f.tier], t3 = T[f.f3tier || f.tier];
   const lh = WC.loadRange(tests, 'half', f.tier), l3 = f.f3 ? WC.loadRange(tests, 'f3', f.f3tier || f.tier) : null;
-  const lines = [`Hangboard (app: Half 4 – Hang – ${t.name}${f.f3 ? `, F3 Open – Hang – ${t3.name}` : ''})`];
-  if (!['easy', 'foundation'].includes(f.tier)) lines.push('Recruitment: half crimp 5 s × 6, very easy → challenging, 2 min rest');
-  lines.push(`Half crimp ${f.half} × ${t.s} s on 20 mm${lh ? `, start ${lh}` : ''}`);
-  if (f.f3) lines.push(`Front three ${f.f3} × ${t3.s} s${f.f3tier ? ' easy' : ''}${l3 ? `, start ${l3}` : ''}`);
-  lines.push(`3 min rest; ${t.eff.replace('you could', 'could').replace('about ', '~')}`);
+  const lines = [];
+  if (!['easy', 'foundation'].includes(f.tier)) lines.push('Recruitment hangs: half crimp 5 s × 6, very easy → challenging');
+  lines.push(`Half 4 – Hang – ${t.name}: ${f.half} × ${t.s} s${lh ? `, start ${lh}` : ''}`);
+  if (f.f3) lines.push(`F3 Open – Hang – ${t3.name}: ${f.f3} × ${t3.s} s${l3 ? `, start ${l3}` : ''}`);
   if (lh || l3) {
     const dates = [lh && tests.half.date, l3 && tests.f3.date].filter(Boolean).sort();
     lines.push(`Loads from ${d3.timeFormat('%b %-d')(new Date(dates[dates.length - 1] + 'T12:00:00'))} test; adjust to effort`);
   }
-  lines.push(`Log: “half crimp hang 20mm +Xlb ${f.half}x${t.s}s”${f.f3 ? `, “f3 open hang 20mm +Xlb ${f.f3}x${t3.s}s”` : ''}`);
   return lines.join('\n');
+};
+// Strava log lines for the hangboard block, with the middle of the suggested range filled in.
+WC.fingerLog = function (f, tests) {
+  if (!f) return null;
+  const T = WC.FB.tiers, t = T[f.tier], t3 = T[f.f3tier || f.tier];
+  const mid = (g, tier) => { const r = WC.loadRange(tests, g, tier); if (!r) return '+__lb';
+    const n = r.replace(/−/g, '-').match(/[+-]?\d+(\.\d+)?/g).map(Number), m = (n[0] + n[1]) / 2;
+    return (m < 0 ? '-' : '+') + Math.abs(m) + 'lb'; };
+  return [`half crimp hang 20mm ${mid('half', f.tier)} ${f.half}x${t.s}s`].concat(f.f3 ? [`f3 open hang 20mm ${mid('f3', f.f3tier || f.tier)} ${f.f3}x${t3.s}s`] : []);
+};
+// Fill "__" blanks in log lines from the last time the same exercise was logged in Strava (strength.json).
+WC.fillLog = function (lines, ST) {
+  const LB = 2.2046226, norm = (s) => s.toLowerCase().split(/[+\-]?\s*(?:__|\d)/)[0].replace(/[^a-z]/g, '');
+  const past = [];
+  ((ST && ST.sessions) || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).forEach((s) => (s.entries || []).forEach((e) => past.push(e)));
+  return lines.map((ln) => {
+    if (!ln.includes('__')) return ln;
+    const k = norm(ln), e = past.find((x) => x.raw && norm(x.raw) === k);
+    if (!e) return ln;
+    let out = ln;
+    const kg = e.added_kg != null ? e.added_kg : e.load_kg;
+    if (kg != null) { const lb = Math.round(kg * LB / 2.5) * 2.5; out = out.replace(/\+__lb/, (lb < 0 ? '-' : '+') + Math.abs(lb) + 'lb').replace(/(^|\s)__lb/, `$1${Math.abs(lb)}lb`); }
+    if (e.secs != null) out = out.replace(/x__s/, 'x' + e.secs + 's');
+    if (e.reps != null) out = out.replace(/x__(?!s)/, 'x' + e.reps);
+    return out;
+  });
 };

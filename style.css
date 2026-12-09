@@ -144,6 +144,8 @@ td.dt{white-space:nowrap;color:var(--muted)}
 .pl-title{font-weight:600;font-size:16px;display:flex;align-items:center;gap:8px}
 .pl-detail{font-size:14px;color:var(--muted);margin-top:2px}
 .pl-list{margin:2px 0 0;padding-left:18px}.pl-list li{margin:1px 0}
+.pl-log{margin-top:6px}.pl-log pre{margin:0;padding:6px 8px;border-radius:6px;background:rgba(127,127,127,.12);font:12.5px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;user-select:all;-webkit-user-select:all}
+.pl-copy{margin-top:4px;font:inherit;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit}
 .pl-log{font-size:13px;margin-top:6px;color:var(--ok)}
 .k{width:10px;height:10px;border-radius:3px;flex:none;background:var(--c4)}
 .k-aerobic{background:var(--c2)}.k-climb{background:var(--c0)}.k-strength{background:var(--c1)}.k-drift{background:var(--c3)}
