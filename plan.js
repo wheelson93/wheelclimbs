@@ -135,7 +135,7 @@
     const v = ft100(gVert * (WK.weekNo <= 3 ? 0.5 : 0.75)), pk = lb5(gPack * (WK.weekNo <= 3 ? 0.75 : 1));
     MID = { kind: 'aerobic', title: 'Hill climb · Zone 3, boots + pack', detail: `${v.toLocaleString()} ft of sustained uphill (repeats on a shorter hill are fine) with ${pk} lb, in mountain boots, hard but steady at ${z3lo}–${z3hi} bpm. This is the hardest aerobic session of the week; keep the day before and after easy.`, min: Math.max(midMin, Math.round(v / 1000 * 30)) };
   }
-  const boxTest = ` Test week: start with the box step test before anything else: 1,000 steps on a 12-inch box (1,000 ft), in boots, with a ${lb5(BWlb * 0.2)} lb pack (20% of bodyweight), as fast as you can sustain. Log it as "box step test 1000ft 38:20".`;
+  const boxTest = `Test first: box step test, 1,000 steps on a 12-in box in boots, ${lb5(BWlb * 0.2)} lb pack (20% BW), fastest sustainable pace. Log “box step test 1000ft 38:20”`;
   if (testWeek && !testDue) MID = { kind: 'aerobic', title: 'AnT test', detail: `Threshold time trial, ideally after 3 easy days: 15 min easy warm-up, then 30 min solo as hard as you can hold evenly, on a steep uphill hike or a treadmill at 15%. Pace it so you don't blow up early. Stop the recording the moment the 30 min ends and name it "AnT test" in Strava; the site takes your average HR over the whole 30 min as your anaerobic threshold (now ${T.ant}${T.ant_measured ? '' : ', estimated'}).`, min: 60 };
   // Flexibility (names match the training app). Same two targets all block, twice a week, so they can be measured and progressed; deload, taper and peak weeks just maintain.
   const flexEasy = deload || ['taper', 'peak'].includes(phase.type);
@@ -160,8 +160,8 @@
   const pullMain = buildPhase ? 'Negatives – Max Strength 4 × 3 (weighted, 5 s down), then Power Pull Ups 4 × 3 (fast, moderate effort, 3 min rest)'
     : sBlk % 2 === 0 ? 'Vacuum Backed: Bent Over Row, Wide Pull Ups, Bent Over Fly, 4 × 6 each, 3 min rest'
     : 'Pull Ups – Strength 4 × 6 (add weight once 6 are easy), Low Row – Strength 4 × 6';
-  const pushTxt = oddWk ? 'Bullet Proof Shoulders: Arnold Press, Leaning Shoulder Shrug, Prone Shoulder Rotations 4 × 6 each, then a prone pec stretch 3 × 30 s. then Sleeper Stretch 60 s × 2/side and Shoulder Dislocations 10 × 2'
-    : 'Compression Strength: Bench Press 4 × 6, Incline Chest Press 4 × 6, Lock Offs 4 × 10 s, 3 min rest. then Sleeper Stretch 60 s × 2/side and Shoulder Dislocations 10 × 2';
+  const pushTxt = oddWk ? 'Bullet Proof Shoulders: Arnold Press, Leaning Shoulder Shrug, Prone Shoulder Rotations 4 × 6 each, then a prone pec stretch 3 × 30 s, then Sleeper Stretch 60 s × 2/side and Shoulder Dislocations 10 × 2'
+    : 'Compression Strength: Bench Press 4 × 6, Incline Chest Press 4 × 6, Lock Offs 4 × 10 s, 3 min rest, then Sleeper Stretch 60 s × 2/side and Shoulder Dislocations 10 × 2';
   const legsTxt = buildPhase ? 'Power Generation legs: Countermovement Jumps 4 × 3 (fast, full rest), then Goblet Squat – Strength 4 × 6'
     : sBlk % 3 === 2 ? 'Tension Builder: Rack Pull 4 × 6, Overhead Squat 4 × 6 (light, for position), Low Row 4 × 6, 3 min rest'
     : sBlk % 3 === 0 ? 'Powerlifting, legs only: Deadlift 4 × 6, Back Squat 4 × 6, 3 min rest'
@@ -176,8 +176,10 @@
   // Base 2 and Build: legs get their work from water-jug carries and hill climbs, so they leave the rotation (Training for the New Alpinism).
   const alpineLegs = ['base2', 'build1'].includes(phase.key);
   if (alpineLegs) delete AREAS.legs;
-  const legMaint = (alpineLegs && !deload ? ' Downhill legs for the Exum descent: Box Step-Downs 3 × 10 per leg, slow (3 s down), stepping off a knee-height box onto a lower step so the drop stays controlled.' : '')
-    + (alpineLegs && WK.weekNo % 2 === 0 && !deload ? ' Leg maintenance (every other week): Goblet Squat 3 × 5 heavy and fast, nothing more; the carries and hill climbs do the rest.' : '');
+  const legMaint = [
+    alpineLegs && !deload ? 'Downhill legs (Exum descent): Box Step-Downs 3 × 10/leg, 3 s down, knee-height box to a lower step' : '',
+    alpineLegs && WK.weekNo % 2 === 0 && !deload ? 'Leg maintenance (every other week): Goblet Squat 3 × 5, heavy and fast' : '',
+  ].filter(Boolean);
   const lastDone = {};
   const cutoff = iso(isFuture ? curMonday : monday);
   ((ST && ST.sessions) || []).forEach((x) => (x.entries || []).forEach((e) => { if (['pull', 'push', 'core', 'legs'].includes(e.cat) && x.date < cutoff && (!lastDone[e.cat] || x.date > lastDone[e.cat])) lastDone[e.cat] = x.date; }));
@@ -190,7 +192,15 @@
   }
   const focus = Object.keys(AREAS).sort((a, b) => (lastDone[a] || '0').localeCompare(lastDone[b] || '0')).slice(0, 2);
   const KB = { kind: 'strength', title: `Strength · ${focus.map((k) => AREAS[k][0]).join(' + ')}${deload ? ' · deload' : buildPhase ? ' · maintenance' : ''}`,
-    detail: `${deload ? 'Deload: 2 sets of each instead of 3–4, nothing to failure. ' : buildPhase ? 'Build phase, so this is maintenance: 2 sets of each instead of 4, about 35 min, nothing to failure; climbing gets the energy now. General Warm Up first (leg swings, split squats, horse stance, scap press ups, band face pulls). ' : 'About 55 min. General Warm Up first (leg swings, split squats, horse stance, scap press ups, band face pulls). '}${focus.map((k) => AREAS[k][1].replace(/^./, (c) => c.toUpperCase())).join(". ")}. Finish with ${forearmTxt} for the forearms.${legMaint}${testWeek ? boxTest : ''} Aim for about an hour. Put each exercise on its own line in the Strava description so it counts toward the benchmarks.` };
+    detail: [
+      deload ? 'Deload: 2 sets each instead of 3–4, nothing to failure' : buildPhase ? 'Maintenance: 2 sets each instead of 4, ~35 min, nothing to failure' : '~55 min',
+      testWeek ? boxTest : '',
+      'Warm-up: leg swings, split squats, horse stance, scap press ups, band face pulls',
+      ...focus.map((k) => `${AREAS[k][0].replace(/^./, (c) => c.toUpperCase())}: ${AREAS[k][1]}`),
+      `Forearms: ${forearmTxt}`,
+      ...legMaint,
+      'Log each exercise on its own line in Strava',
+    ].filter(Boolean).join('\n') };
   // Climbing sessions per phase, named after the Lattice session library. Arrays are [c1, out] or [c1, c2, out].
   // Fingerboard work goes first in a session (before climbing); weights live on the separate strength day.
   const C = (title, detail) => ({ kind: 'climb', title, detail });
@@ -231,11 +241,11 @@
   };
   const spBase1 = SP[blk === 1 ? 'intervals' : blk === 2 ? 'pyramid' : 'board'];
   const spBuild2 = SP[WK.weekNo % 2 ? 'boardMax' : 'boulderMax'];
-  const HB = (sp) => C('Hangboard + ' + sp[0], `${FB} Then ${sp[1]} Aim for 90 min including warm-up; if you're running long, drop the last set rather than the warm-up. Hard stop at 120.`);
+  const HB = (sp) => C('Hangboard + ' + sp[0], `${FB}\n${sp[1]}\n90 min with warm-up; if running long, drop the last set, not the warm-up. Hard stop at 120`);
   let climb = {
     fall: [C('Gym routes', easeIn ? '6–8 routes 5.9–5.10c, lead if you can. Focus on clipping rhythm and taking a few practice falls.' : '8–10 routes, 5.10a–5.11a. Lead, onsight style; take a couple of practice falls.'),
            C('Outdoor climbing', 'Free Willie: 2–3 burns max, rested. Fill the day with 5.10b–d onsights (to-do list on the Climbing tab). Gym route volume if the weather is bad.')],
-    prep1: [C('Hangboard + boulder mileage', `${FB} Then ${SP.mileage[1].replace('up to 60 min (20 problems)', '40–60 min')} Nothing near max in prep.`),
+    prep1: [C('Hangboard + boulder mileage', `${FB}\n${SP.mileage[1].replace('up to 60 min (20 problems)', '40–60 min')} Nothing near max in prep.`),
             C('Route mileage', `${AB.arcL} to start, then 5.9–5.10c leads outside or in the gym with a few practice falls. Stop with energy to spare.`)],
     base1: [HB(spBase1),
             blk === 3 ? C('Extended boulders', `${AB.arcS} to warm up. Then ${PE.ext} Pump yes, failing every lap no. If you are still under 90 min, finish with ${AB.oneTwo}.`)
@@ -243,7 +253,7 @@
             C('Sunny-day redpoint', `Clear Creek or the Golden Cliffs: a 5.11a/b redpoint. If it's cold or snowy, gym instead: ${PE.pyramid}`)],
     base2: [HB(SP.flash),
             C('Outdoor 5.11 redpoints', `Clear Creek 5.11a–c. Two routes worked, one sent is a good day. Bad weather, gym instead: ${WK.weekNo % 2 ? (blk === 1 ? AB.eightFive : AB.tenTen) + ' (route endurance: finish every set)' : PE.doubles}`)],
-    build1: [C('Gym routes · hold 5.11', `${FB} Then ${PE.doubles} Keeps sport fitness while the mountain days take over.`),
+    build1: [C('Gym routes · hold 5.11', `${FB}\n${PE.doubles} Keeps sport fitness while the mountain days take over.`),
              C('Trad multipitch', 'Eldo, Lumpy Ridge or Boulder Canyon 5.6–5.8 multipitch. Move fast: quick transitions, simul-climb easy ground, approach shoes on easy pitches. Treat it as Exum practice.')],
     taper1: [C('Easy gym session', `${AB.arcM}, then a few quality moves on 5.9–5.10. Nothing that leaves you sore.`),
              C('Short mountain day', 'An easy alpine half-day or a few easy multipitch pitches. Sleep a lot this week.')],
@@ -256,9 +266,9 @@
     build2: [HB(spBuild2),
              (WK.weekNo <= 2 ? C('4x4s', `${PE.fourx4} You should only just get through the last set.`) : C('AnCap project', PE.ancap)),
              C('Project day', 'Work the project: rehearse sections, then 1–2 redpoint burns. Stop while still pulling well.')],
-    taper2: [C('Short power session', `${FB} Then a few hard boulders, full rest, under an hour. Leave feeling strong.`),
+    taper2: [C('Short power session', `${FB}\nA few hard boulders, full rest, under an hour. Leave feeling strong.`),
              C('Project burns (light)', 'Warm up, one or two burns on the project, done.')],
-    peak2: [C('Gym bouldering · short', `${FB} Then moves like the project, 45 min max. Quality only.`),
+    peak2: [C('Gym bouldering · short', `${FB}\nMoves like the project, 45 min max. Quality only.`),
             C('ARC + mobility', `${AB.arcM}, then hips and shoulders. An easy day, not training.`),
             C('Project day', 'Fresh skin, warm up thoroughly, 2–3 good burns on the 5.12a. Stop while still fresh.')],
   };
@@ -273,16 +283,17 @@
   // Warm-ups (training app Open workouts): hangboard days get FS Warm Up – Hang; other hard gym days get calisthenics + a climbing ramp.
   const CAL = (ramp) => (Math.ceil(WK.weekNo / 2) % 2 ? '10-Minute Calisthenics' : 'Warm Up – Bodyweight (leg swings, frog, split squats, scap press ups, shoulder dislocations)') + (ramp ? ', then Warm Up – Climbing Ramp (15–20 min, easy to moderate). ' : '. ');
   const FSW = 'FS Warm Up – Hang first (leg swings, split squats, horse stance, scap press ups, band face pulls, then 4 easy 10 s half-crimp hangs). ';
+  const FSWL = 'Warm-up: FS Warm Up – Hang (mobility, then 4 easy 10 s hangs)';
   const COOL = ' If time allows (under 120 min total): Warm Up and Cool Down, 14 min of lower-body stretches.';
   climb = climb.map((c) => {
     if (!c.hard || /Exum Ridge|Test day|Outdoor|redpoint|multipitch|mountain|Project day|Project burns/i.test(c.title)) return c;
-    const hb = /^Hangboard first/.test(c.detail);
+    const hb = /^Hangboard/.test(c.detail);
     // Easy hangs are already in FS Warm Up, so recruitment hangs start at moderate; sessions that open with ARC skip the ramp.
-    const d = hb ? c.detail.replace('building from very easy to challenging', 'building from moderate to challenging') : c.detail;
+    const d = hb ? c.detail.replace('very easy → challenging', 'moderate → challenging') : c.detail;
     const hasArc = /^ARC /.test(d);
-    return { ...c, detail: (hb ? FSW : CAL(!hasArc)) + d + COOL };
+    return { ...c, detail: hb ? `${FSWL}\n${d}\nOptional if under 120 min: Warm Up and Cool Down (14 min lower-body stretches)` : CAL(!hasArc) + d + COOL };
   });
-  if (deload) climb = climb.map((c) => /^Test day/.test(c.title) ? c : ({ ...c, title: c.title + ' · deload', detail: `Deload week: if you're feeling run down, swap this for ${AB.fiveThree}. Otherwise about half the usual sets and nothing to failure; stop feeling fresh. ` + c.detail }));
+  if (deload) climb = climb.map((c) => /^Test day/.test(c.title) ? c : ({ ...c, title: c.title + ' · deload', detail: c.detail.includes('\n') ? `Deload: half the sets, nothing to failure (run down? swap for ${AB.fiveThree})\n` + c.detail : `Deload week: if you're feeling run down, swap this for ${AB.fiveThree}. Otherwise about half the usual sets and nothing to failure; stop feeling fresh. ` + c.detail }));
   // ---------- schedule around work (availability.json from the calendar) ----------
   const LONG_ = LONG, TEST = testDue ? DRIFT : MID;
   let sessionsWanted = climb.length === 3
@@ -457,7 +468,10 @@
     else left.append(el('div', 'dn', label));
     const main = el('div', 'pl-main');
     const h = el('div', 'pl-title'); h.append(el('span', 'k k-' + p.kind), document.createTextNode(p.title));
-    main.append(h, el('div', 'pl-detail', p.detail));
+    const det = el('div', 'pl-detail');
+    if (p.detail && p.detail.includes('\n')) { const ul = el('ul', 'pl-list'); p.detail.split('\n').filter((x) => x.trim()).forEach((x) => ul.append(el('li', null, x.trim()))); det.append(ul); }
+    else det.textContent = p.detail;
+    main.append(h, det);
     const txt = { done: hit && hit.i !== i ? `✓ done ${dname(hit.i)}` : '✓ done', today: 'today', open: isPast ? 'not done' : 'not done yet', rest: '', up: '' }[status];
     const st = el('div', 'pl-status'); if (txt) st.append(el('span', 'badge ' + (status === 'done' ? 'ok' : status === 'today' ? 'due' : ''), txt));
     r.append(left, main, st); return r;

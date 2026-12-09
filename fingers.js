@@ -58,24 +58,20 @@ WC.fingers = function (phaseKey, wk) {
     default: return null;
   }
 };
-// One line of plain text for the session card.
+// Hangboard block for a session card, one bullet per line ("\n"-separated; the plan page renders them as a list).
 WC.fingerText = function (f, tests) {
   if (!f) return '';
   const T = WC.FB.tiers, t = T[f.tier], t3 = T[f.f3tier || f.tier];
-  const warm = ['easy', 'foundation'].includes(f.tier) ? '' : 'Recruitment hangs to warm up (half crimp 5 s × 6, building from very easy to challenging, 2 min rest). ';
-  const app = `Half 4 – Hang – ${t.name}` + (f.f3 ? `, F3 Open – Hang – ${t3.name}` : '');
-  const sets = `half crimp ${f.half} × ${t.s} s${f.f3 ? `, then front-three open ${f.f3} × ${t3.s} s${f.f3tier ? ' easy' : ''}` : ''}`;
-  return `Hangboard first (${app}). ${warm}${sets[0].toUpperCase() + sets.slice(1)} on 20 mm, 3 min rest, ${t.eff}. `
-    + `Log: “half crimp hang 20mm +Xlb ${f.half}x${t.s}s”${f.f3 ? ` and “f3 open hang 20mm +Xlb ${f.f3}x${t3.s}s”` : ''}.`
-    + WC.loadText(f, tests);
-};
-// " Start at about half crimp … , front three … from your Dec 8 max-hang test, then adjust so the effort matches."
-WC.loadText = function (f, tests) {
-  if (!tests) return '';
-  const h = WC.loadRange(tests, 'half', f.tier), t3 = f.f3 ? WC.loadRange(tests, 'f3', f.f3tier || f.tier) : null;
-  if (!h && !t3) return '';
-  const dates = [h && tests.half.date, t3 && tests.f3.date].filter(Boolean).sort();
-  const when = d3.timeFormat('%b %-d')(new Date(dates[dates.length - 1] + 'T12:00:00'));
-  const parts = [h && `half crimp ${h}`, t3 && `front three ${t3}`].filter(Boolean).join(', ');
-  return ` Start at about ${parts} from your ${when} max-hang test, then adjust so the effort matches.`;
+  const lh = WC.loadRange(tests, 'half', f.tier), l3 = f.f3 ? WC.loadRange(tests, 'f3', f.f3tier || f.tier) : null;
+  const lines = [`Hangboard (app: Half 4 – Hang – ${t.name}${f.f3 ? `, F3 Open – Hang – ${t3.name}` : ''})`];
+  if (!['easy', 'foundation'].includes(f.tier)) lines.push('Recruitment: half crimp 5 s × 6, very easy → challenging, 2 min rest');
+  lines.push(`Half crimp ${f.half} × ${t.s} s on 20 mm${lh ? `, start ${lh}` : ''}`);
+  if (f.f3) lines.push(`Front three ${f.f3} × ${t3.s} s${f.f3tier ? ' easy' : ''}${l3 ? `, start ${l3}` : ''}`);
+  lines.push(`3 min rest; ${t.eff.replace('you could', 'could').replace('about ', '~')}`);
+  if (lh || l3) {
+    const dates = [lh && tests.half.date, l3 && tests.f3.date].filter(Boolean).sort();
+    lines.push(`Loads from ${d3.timeFormat('%b %-d')(new Date(dates[dates.length - 1] + 'T12:00:00'))} test; adjust to effort`);
+  }
+  lines.push(`Log: “half crimp hang 20mm +Xlb ${f.half}x${t.s}s”${f.f3 ? `, “f3 open hang 20mm +Xlb ${f.f3}x${t3.s}s”` : ''}`);
+  return lines.join('\n');
 };
