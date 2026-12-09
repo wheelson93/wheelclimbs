@@ -4,6 +4,40 @@
  "bodyweight_source": "Strava profile",
  "sessions": [
   {
+   "id": "21281377932",
+   "date": "2026-12-08",
+   "name": "Hangboard testing",
+   "sport": "WeightTraining",
+   "minutes": 2.9,
+   "entries": [
+    {
+     "raw": "max hang test half 4 20mm +37.5lb",
+     "key": "hang_test",
+     "name": "Max hang test",
+     "cat": "test",
+     "grip": "half",
+     "edge_mm": 20.0,
+     "unit": "lb",
+     "added_kg": 17.01,
+     "sets": 1,
+     "reps": 4,
+     "secs": 7.0
+    },
+    {
+     "raw": "max hang test f3 20mm +22.5lb",
+     "key": "hang_test",
+     "name": "Max hang test",
+     "cat": "test",
+     "grip": "f3",
+     "edge_mm": 20.0,
+     "unit": "lb",
+     "added_kg": 10.21,
+     "secs": 7.0
+    }
+   ],
+   "skipped": []
+  },
+  {
    "id": "21210364742",
    "date": "2026-12-02",
    "name": "McGill big 3 Low back/core",

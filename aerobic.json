@@ -712,6 +712,14 @@
  ],
  "sessions": [
   {
+   "id": "21281377932",
+   "date": "2026-12-08",
+   "sport": "WeightTraining",
+   "name": "Hangboard testing",
+   "minutes": 2.9,
+   "rpe_checked": "2026-12-08"
+  },
+  {
    "id": "21254059368",
    "date": "2026-12-06",
    "sport": "RockClimbing",
