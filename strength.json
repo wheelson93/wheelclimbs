@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08",
+ "updated": "2026-12-09",
  "bodyweight_kg": 81.2,
  "bodyweight_source": "Strava profile",
  "sessions": [
@@ -19,8 +19,6 @@
      "edge_mm": 20.0,
      "unit": "lb",
      "added_kg": 17.01,
-     "sets": 1,
-     "reps": 4,
      "secs": 7.0
     },
     {
