@@ -195,7 +195,7 @@
   // Fingerboard work goes first in a session (before climbing); weights live on the separate strength day.
   const C = (title, detail) => ({ kind: 'climb', title, detail });
   // Hangboard block from fingers.js: tier and sets follow the phase, the week of the block and deloads.
-  const FB = WC.fingerText(WC.fingers(phase.key, WK));
+  const FB = WC.fingerText(WC.fingers(phase.key, WK), WC.hangTests(ST, iso(monday), isPast));
   // Strength and power workouts (names match the training app). Base 1 moves from submaximal to max by block.
   const SP = {
     mileage: ['boulder mileage', 'Boulder Mileage: one boulder every 3 min for up to 60 min (20 problems). Pick ones you can flash or send in 2 tries; challenging, never limit.'],

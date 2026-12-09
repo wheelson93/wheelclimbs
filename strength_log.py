@@ -127,6 +127,8 @@ def parse_line(raw, bodyweight_kg=None):
     if key in ("hang", "hang_test"):  # grip: front-three open drag, otherwise half crimp
         e["grip"] = "f3" if re.search(r"\bf3\b|\bfront[\s-]*(3|three)\b|\bdrag\b|\b(3|three)[\s-]*finger", low) else "half"
         rest = re.sub(r"\bf3\b|\bfront[\s-]*(3|three)\b|\b(3|three)[\s-]*finger", " ", rest, flags=re.I)
+        # "half 4", "open 4", "4 finger" name the grip (four fingers on), not 4 reps
+        rest = re.sub(r"\b(half|open)[\s-]*(4|four)\b|\b(4|four)[\s-]*fingers?\b", " ", rest, flags=re.I)
     if key == "pullup" and re.search(r"\bchin", low):
         e["variant"] = "chin"
 
