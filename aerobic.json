@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10",
+ "updated": "2026-12-11",
  "source": "Strava API (nightly sync)",
  "thresholds": {
   "aet": 130,
@@ -718,7 +718,7 @@
    "name": "Strength testing",
    "minutes": 0.1,
    "rpe": 5.0,
-   "rpe_checked": "2026-12-10"
+   "rpe_checked": "2026-12-11"
   },
   {
    "id": "21281377932",
@@ -726,7 +726,7 @@
    "sport": "WeightTraining",
    "name": "Hangboard testing",
    "minutes": 2.9,
-   "rpe_checked": "2026-12-10"
+   "rpe_checked": "2026-12-11"
   },
   {
    "id": "21254059368",
