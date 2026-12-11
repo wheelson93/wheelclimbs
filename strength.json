@@ -4,6 +4,50 @@
  "bodyweight_source": "Strava profile",
  "sessions": [
   {
+   "id": "21303450557",
+   "date": "2026-12-10",
+   "name": "Strength testing",
+   "sport": "WeightTraining",
+   "minutes": 0.1,
+   "entries": [
+    {
+     "raw": "repeaters 60%, 24 reps",
+     "key": "repeater_test",
+     "name": "Repeater test",
+     "cat": "test",
+     "sets": 1,
+     "reps": 24
+    },
+    {
+     "raw": "pull-ups, +40lb, 2 reps",
+     "key": "pullup",
+     "name": "Pull-up",
+     "cat": "pull",
+     "unit": "lb",
+     "added_kg": 18.14,
+     "sets": 1,
+     "reps": 2,
+     "total": 2
+    },
+    {
+     "raw": "pull-ups, +45lb, 1 rep",
+     "key": "pullup",
+     "name": "Pull-up",
+     "cat": "pull",
+     "unit": "lb",
+     "added_kg": 20.41,
+     "sets": 1,
+     "reps": 1,
+     "total": 1
+    }
+   ],
+   "skipped": [
+    "knee to wall left 20.3cm",
+    "knee to wall right 15.2cm",
+    "box split 165cm"
+   ]
+  },
+  {
    "id": "21281377932",
    "date": "2026-12-08",
    "name": "Hangboard testing",

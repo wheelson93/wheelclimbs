@@ -712,6 +712,15 @@
  ],
  "sessions": [
   {
+   "id": "21303450557",
+   "date": "2026-12-10",
+   "sport": "WeightTraining",
+   "name": "Strength testing",
+   "minutes": 0.1,
+   "rpe": 5.0,
+   "rpe_checked": "2026-12-10"
+  },
+  {
    "id": "21281377932",
    "date": "2026-12-08",
    "sport": "WeightTraining",
