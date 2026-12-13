@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12",
+ "updated": "2026-12-13",
  "source": "Strava API (nightly sync)",
  "thresholds": {
   "aet": 130,
@@ -712,13 +712,44 @@
  ],
  "sessions": [
   {
+   "id": "21335029972",
+   "date": "2026-12-13",
+   "sport": "RockClimbing",
+   "name": "Open climb session lead",
+   "minutes": 75.4,
+   "rpe_checked": "2026-12-13",
+   "rope": {
+    "5.8": [
+     4,
+     4
+    ],
+    "5.10c": [
+     1,
+     1
+    ],
+    "5.10d": [
+     1,
+     1
+    ],
+    "5.11a": [
+     1,
+     1
+    ],
+    "5.11b": [
+     1,
+     1
+    ]
+   },
+   "climb_checked": "2026-12-13"
+  },
+  {
    "id": "21303450557",
    "date": "2026-12-10",
    "sport": "WeightTraining",
    "name": "Strength testing",
    "minutes": 0.1,
    "rpe": 5.0,
-   "rpe_checked": "2026-12-12"
+   "rpe_checked": "2026-12-13"
   },
   {
    "id": "21281377932",
