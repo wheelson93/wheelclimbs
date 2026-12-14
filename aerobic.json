@@ -718,6 +718,7 @@
    "name": "Open climb session lead",
    "minutes": 75.4,
    "rpe_checked": "2026-12-13",
+   "climb_checked": "2026-12-13",
    "rope": {
     "5.8": [
      4,
@@ -739,8 +740,7 @@
      1,
      1
     ]
-   },
-   "climb_checked": "2026-12-13"
+   }
   },
   {
    "id": "21303450557",
