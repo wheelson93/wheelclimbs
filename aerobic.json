@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "source": "Strava API (nightly sync)",
  "thresholds": {
   "aet": 130,
@@ -717,8 +717,8 @@
    "sport": "RockClimbing",
    "name": "Open climb session lead",
    "minutes": 75.4,
-   "rpe_checked": "2026-12-13",
-   "climb_checked": "2026-12-13",
+   "rpe_checked": "2026-12-14",
+   "climb_checked": "2026-12-14",
    "rope": {
     "5.8": [
      4,
