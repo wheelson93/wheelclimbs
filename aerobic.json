@@ -52,7 +52,7 @@
   {
    "id": "21357972867",
    "date": "2026-12-15",
-   "name": "Lunch Hike",
+   "name": "Noodle walk",
    "sport": "Hike",
    "mi": 0.489,
    "moving_min": 15.2,
@@ -729,6 +729,30 @@
   }
  ],
  "sessions": [
+  {
+   "id": "21362088240",
+   "date": "2026-12-15",
+   "sport": "RockClimbing",
+   "name": "Lead",
+   "minutes": 101.6,
+   "rpe": 6.0,
+   "rpe_checked": "2026-12-15",
+   "rope": {
+    "5.9": [
+     7,
+     7
+    ],
+    "5.10a": [
+     2,
+     2
+    ],
+    "5.10b": [
+     4,
+     4
+    ]
+   },
+   "climb_checked": "2026-12-15"
+  },
   {
    "id": "21335029972",
    "date": "2026-12-13",
