@@ -4,6 +4,81 @@
  "bodyweight_source": "Strava profile",
  "sessions": [
   {
+   "id": "21362088240",
+   "date": "2026-12-15",
+   "name": "Lead",
+   "sport": "RockClimbing",
+   "minutes": 101.6,
+   "entries": [
+    {
+     "raw": "half crimp hang 20mm bw 4x7s",
+     "key": "hang",
+     "name": "Hangboard",
+     "cat": "pull",
+     "grip": "half",
+     "edge_mm": 20.0,
+     "added_kg": 0.0,
+     "sets": 4,
+     "secs": 7.0
+    },
+    {
+     "raw": "two arm engagements, body weight, 1x5s",
+     "key": "two_arm_engagements",
+     "name": "Two arm engagements",
+     "cat": "other",
+     "added_kg": 0.0,
+     "sets": 1,
+     "secs": 5.0
+    },
+    {
+     "raw": "two arm engagements, +25 lb, 1x5s",
+     "key": "two_arm_engagements",
+     "name": "Two arm engagements",
+     "cat": "other",
+     "unit": "lb",
+     "added_kg": 11.34,
+     "sets": 1,
+     "secs": 5.0
+    },
+    {
+     "raw": "two arm engagements, +35 lb, 1x5s",
+     "key": "two_arm_engagements",
+     "name": "Two arm engagements",
+     "cat": "other",
+     "unit": "lb",
+     "added_kg": 15.88,
+     "sets": 1,
+     "secs": 5.0
+    },
+    {
+     "raw": "two arm engagements, +45lb, 1x5s",
+     "key": "two_arm_engagements",
+     "name": "Two arm engagements",
+     "cat": "other",
+     "unit": "lb",
+     "added_kg": 20.41,
+     "sets": 1,
+     "secs": 5.0
+    },
+    {
+     "raw": "route doubles 5x2",
+     "key": "route_doubles",
+     "name": "Route doubles",
+     "cat": "other",
+     "sets": 5,
+     "reps": 2,
+     "total": 10
+    }
+   ],
+   "skipped": [
+    "5.9: 🟢🟢🟢🟢🟢🟢🟢",
+    "5.10a: 🟢🟢",
+    "5.10b: 🟢🟢🟢🟢",
+    "Max: 5.10b",
+    "warm up climbing V3 20min"
+   ]
+  },
+  {
    "id": "21303450557",
    "date": "2026-12-10",
    "name": "Strength testing",
