@@ -305,9 +305,14 @@ def sync_strength(raw, other, tok, path="strength.json"):
     calls = 0
     for r in raw:
         sport = r.get("sport_type") or r.get("type")
-        if other.get(sport) not in ("strength", "mobility") or r.get("elapsed_time", 0) >= 14400:
-            continue
         aid, d = str(r["id"]), r["start_date_local"][:10]
+        # Climbing sessions count too when their description carries exercise lines (hangs, engagements…
+        # done at the gym). Only the last week is read, so old climbs aren't all fetched at once.
+        climb = sport == "RockClimbing"
+        if climb and d < recent:
+            continue
+        if not climb and (other.get(sport) not in ("strength", "mobility") or r.get("elapsed_time", 0) >= 14400):
+            continue
         x = cache.get(aid, {"id": aid})
         x.update(date=d, name=r.get("name", ""), sport=sport, minutes=round(r.get("moving_time", 0) / 60, 1))
         # Fetch the description once, and again for a week in case it's edited after the workout.
@@ -316,6 +321,9 @@ def sync_strength(raw, other, tok, path="strength.json"):
             calls += 1
             x["entries"], x["skipped"] = parse_description(det.get("description") or "", bw)
             time.sleep(0.5)
+        if climb and not x.get("entries"):
+            cache.pop(aid, None)  # a climbing session with no exercise lines stays off the Strength tab
+            continue
         cache[aid] = x
     S["sessions"] = sorted(cache.values(), key=lambda a: a["date"], reverse=True)
     S["updated"] = date.today().isoformat()
