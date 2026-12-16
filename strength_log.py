@@ -11,6 +11,7 @@ One exercise per line:  name, load, sets x reps
   pancake 25cm           (mobility checks: distance, pass/fail or a level)
   high step pass
   toe touch palms
+  two arm engagements, bw, +25lb, +35lb, +45lb, 4x5s   (a load ladder: one entry per load)
 Commas are optional. Lines that don't look like an exercise are ignored.
 """
 import re
@@ -250,6 +251,32 @@ def parse_rpe(text):
     return None
 
 
+RE_LADDER_LOAD = re.compile(r"(?:[+-]\s*)?\d+(?:\.\d+)?\s*(?:kg|kgs|kilos?|lb|lbs|pounds?|#)(?![a-z])|\b(?:bw|body\s*weight)\b", re.I)
+
+
+def expand_ladder(line):
+    """A line listing several loads ("engagements, bw, +25lb, +35lb, +45lb, 4x5s" or
+    "bw/+25lb/+35lb/+45lb") becomes one line per load, so each set is charted at its own weight.
+    The sets are shared out evenly (4x5s over 4 loads -> 1x5s each); tests are left alone."""
+    loads = list(RE_LADDER_LOAD.finditer(line))
+    if len(loads) < 2:
+        return [line]
+    m = match_exercise(line)
+    if m and m[2] == "test":
+        return [line]
+    if any(re.search(r"[^\s,/]", line[a.end():b.start()]) for a, b in zip(loads, loads[1:])):
+        return [line]  # something other than separators sits between the loads: not a ladder
+    head = line[:loads[0].start()].rstrip(" ,/")
+    tail = line[loads[-1].end():].lstrip(" ,/")
+    n = len(loads)
+    ms = RE_SETS.search(tail)
+    if ms:
+        sets = int(ms.group(1))
+        each = sets // n if sets % n == 0 else 1
+        tail = tail[:ms.start()] + f"{each}x{ms.group(2)}{ms.group(3) or ''}" + tail[ms.end():]
+    return [", ".join(p for p in (head, x.group(0).strip(), tail) if p) for x in loads]
+
+
 def parse_description(text, bodyweight_kg=None):
     out, skipped = [], []
     text = re.sub(r"[\u201c\u201d\u2018\u2019\"]", " ", text or "")  # stray quotes, e.g. pasted from notes
@@ -258,7 +285,8 @@ def parse_description(text, bodyweight_kg=None):
         # Two exercises on one line ("... 6x30s and f3 open hang ... 6x7s"): split on " and " only when
         # both sides carry their own numbers, so "pec and sleeper stretch" stays one line.
         bits = re.split(r"\s+and\s+", line)
-        parts += bits if len(bits) > 1 and all(re.search(r"\d", b) for b in bits) else [line]
+        for b in (bits if len(bits) > 1 and all(re.search(r"\d", b) for b in bits) else [line]):
+            parts += expand_ladder(b)
     for raw in parts:
         if not raw.strip() or RPE_RE.match(raw):
             continue
