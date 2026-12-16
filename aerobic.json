@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "source": "Strava API (nightly sync)",
  "thresholds": {
   "aet": 130,
@@ -49,6 +49,24 @@
   }
  ],
  "activities": [
+  {
+   "id": "21357972867",
+   "date": "2026-12-15",
+   "name": "Lunch Hike",
+   "sport": "Hike",
+   "mi": 0.489,
+   "moving_min": 15.2,
+   "elapsed_min": 17.7,
+   "vert_ft": 194,
+   "avg_hr": 82,
+   "zones_min": [
+    17.7,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rpe_checked": "2026-12-15"
+  },
   {
    "id": "21252343629",
    "date": "2026-12-06",
@@ -717,8 +735,8 @@
    "sport": "RockClimbing",
    "name": "Open climb session lead",
    "minutes": 75.4,
-   "rpe_checked": "2026-12-14",
-   "climb_checked": "2026-12-14",
+   "rpe_checked": "2026-12-15",
+   "climb_checked": "2026-12-15",
    "rope": {
     "5.8": [
      4,
