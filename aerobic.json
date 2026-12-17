@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "source": "Strava API (nightly sync)",
  "thresholds": {
   "aet": 130,
@@ -65,7 +65,7 @@
     0.0,
     0.0
    ],
-   "rpe_checked": "2026-12-16"
+   "rpe_checked": "2026-12-17"
   },
   {
    "id": "21252343629",
@@ -736,8 +736,8 @@
    "name": "Lead",
    "minutes": 101.6,
    "rpe": 6.0,
-   "rpe_checked": "2026-12-16",
-   "climb_checked": "2026-12-16",
+   "rpe_checked": "2026-12-17",
+   "climb_checked": "2026-12-17",
    "rope": {
     "5.9": [
      7,
