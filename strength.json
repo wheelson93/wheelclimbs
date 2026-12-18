@@ -4,6 +4,66 @@
  "bodyweight_source": "Strava profile",
  "sessions": [
   {
+   "id": "21384358718",
+   "date": "2026-12-17",
+   "name": "Evening Weight Training",
+   "sport": "WeightTraining",
+   "minutes": 48.5,
+   "entries": [
+    {
+     "raw": "pull-ups, bw, 4x6",
+     "key": "pullup",
+     "name": "Pull-up",
+     "cat": "pull",
+     "added_kg": 0.0,
+     "sets": 4,
+     "reps": 6,
+     "total": 24
+    },
+    {
+     "raw": "one arm engagements, -20lb, 4x6/arm",
+     "key": "one_arm_engagements",
+     "name": "One arm engagements",
+     "cat": "other",
+     "per_side": true,
+     "unit": "lb",
+     "added_kg": -9.07,
+     "sets": 4,
+     "reps": 6,
+     "total": 24
+    },
+    {
+     "raw": "McGill curl-up, 6x10s",
+     "key": "mcgill_curl_up",
+     "name": "McGill curl-up",
+     "cat": "other",
+     "sets": 6,
+     "secs": 10.0
+    },
+    {
+     "raw": "side plank, 4x10s/side",
+     "key": "side_plank",
+     "name": "Side plank",
+     "cat": "core",
+     "per_side": true,
+     "added_kg": 0.0,
+     "sets": 4,
+     "secs": 10.0
+    },
+    {
+     "raw": "bird dog, 4x6/side",
+     "key": "bird_dog",
+     "name": "Bird dog",
+     "cat": "other",
+     "per_side": true,
+     "sets": 4,
+     "reps": 6,
+     "total": 24
+    }
+   ],
+   "skipped": []
+  },
+  {
    "id": "21362088240",
    "date": "2026-12-15",
    "name": "Lead",

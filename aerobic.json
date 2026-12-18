@@ -730,6 +730,14 @@
  ],
  "sessions": [
   {
+   "id": "21384358718",
+   "date": "2026-12-17",
+   "sport": "WeightTraining",
+   "name": "Evening Weight Training",
+   "minutes": 48.5,
+   "rpe_checked": "2026-12-17"
+  },
+  {
    "id": "21362088240",
    "date": "2026-12-15",
    "sport": "RockClimbing",
