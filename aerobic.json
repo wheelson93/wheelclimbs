@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19",
+ "updated": "2026-12-20",
  "source": "Strava API (nightly sync)",
  "thresholds": {
   "aet": 130,
@@ -735,7 +735,7 @@
    "sport": "WeightTraining",
    "name": "Evening Weight Training",
    "minutes": 48.5,
-   "rpe_checked": "2026-12-19"
+   "rpe_checked": "2026-12-20"
   },
   {
    "id": "21362088240",
