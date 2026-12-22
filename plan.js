@@ -32,7 +32,8 @@
   const phase = WC.phaseOn(iso(monday));
   const nextPhase = PHASES[PHASES.indexOf(phase) + 1] || phase;
   const WK = WC.weekInfo(iso(monday)); // week of phase, deload, test week
-  const deload = WK.deload, testWeek = WK.test && WK.phase === phase;
+  const restWk = WK.rest;
+  const deload = WK.deload && !restWk, testWeek = WK.test && WK.phase === phase && !restWk;
   const volFactor = deload ? 0.5 : phase.type === 'taper' ? 0.6 : phase.type === 'recover' ? 0.7 : 1;
 
   // ---------- recent load ----------
@@ -46,7 +47,7 @@
   function targetFor(m) {
     const k = wkKey(m); if (tgtMemo[k] != null) return tgtMemo[k];
     const ph = WC.phaseOn(k), wi = WC.weekInfo(k);
-    const vf = wi.deload ? 0.5 : ph.type === 'taper' ? 0.6 : ph.type === 'recover' ? 0.7 : 1;
+    const vf = wi.rest ? 0.35 : wi.deload ? 0.5 : ph.type === 'taper' ? 0.6 : ph.type === 'recover' ? 0.7 : 1;
     const avg4 = d3.sum(d3.range(1, 5), (j) => weekMin(d3.timeWeek.offset(m, -j))) / 4;
     return (tgtMemo[k] = round15(Math.min(ph.aerCap || 360, Math.max(90, round15(avg4 * 1.2))) * vf));
   }
@@ -62,8 +63,8 @@
   const dueOn = (m, lt) => !['taper', 'peak'].includes(WC.phaseOn(iso(m)).type) && (!lt || lt.protocol !== 'test' || (d3.timeDay.offset(m, 6) - new Date(lt.date + 'T12:00:00')) / DAY >= retestDays); // due if it comes due by Sunday
   let lastTest = (D.drift_tests || []).filter((t) => t.date < iso(isFuture ? curMonday : monday)).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
   // Future weeks: assume each test gets done on the Wednesday of the week it comes due.
-  if (isFuture) for (let m = curMonday; m < monday; m = d3.timeWeek.offset(m, 1)) if (dueOn(m, lastTest)) lastTest = { date: iso(d3.timeDay.offset(m, 2)), protocol: 'test' };
-  const testDue = dueOn(monday, lastTest);
+  if (isFuture) for (let m = curMonday; m < monday; m = d3.timeWeek.offset(m, 1)) if (dueOn(m, lastTest) && !WC.weekInfo(iso(m)).rest) lastTest = { date: iso(d3.timeDay.offset(m, 2)), protocol: 'test' };
+  const testDue = !restWk && dueOn(monday, lastTest);
   const climbTarget = phase.climbs || 2;
   const easeIn = climbs4 < 1;
 
@@ -203,7 +204,7 @@
   // Future weeks: walk the rotation forward, assuming each planned strength day happens (Thursday) with the two stalest areas.
   if (isFuture) for (let m = curMonday; m < monday; m = d3.timeWeek.offset(m, 1)) {
     const ph = WC.phaseOn(iso(m)), wi = WC.weekInfo(iso(m));
-    if (['taper', 'peak'].includes(ph.type) || (['build1', 'build2'].includes(ph.key) && wi.weekNo % 2 === 1 && !wi.test)) continue;
+    if (wi.rest || ['taper', 'peak'].includes(ph.type) || (['build1', 'build2'].includes(ph.key) && wi.weekNo % 2 === 1 && !wi.test)) continue;
     const keys = ['pull', 'push', 'core'].concat(['base2', 'build1'].includes(ph.key) ? [] : ['legs']);
     keys.sort((a, b) => (lastDone[a] || '0').localeCompare(lastDone[b] || '0')).slice(0, 2).forEach((k) => (lastDone[k] = iso(d3.timeDay.offset(m, 3))));
   }
@@ -370,6 +371,15 @@
     plan = plan.map((p) => p || REST('Rest / easy'));
     plan[0] = plan[0].kind === 'rest' ? REST() : plan[0];
   }
+  // ---------- rest week: everything off except easy walking and gentle mobility ----------
+  if (restWk) {
+    const WALK = (min, t) => ({ kind: 'aerobic', title: t || 'Easy walk', detail: `${min} min on flat ground at an easy, conversational pace, well under ${z2lo} bpm. No hills, pack or poles needed. Stop if anything hurts.`, min });
+    const MOB = REST('Gentle mobility', 'About 15 min, all pain-free and slow:\nCat-cow, 10 slow reps\nHalf-kneeling hip flexor stretch, ribs down, 45 s per side\nFigure-4 glute stretch lying down, 45 s per side\nCurl-up, side plank from the knees and bird dog, a few 8–10 s holds each\nSkip anything that pulls on your back; the goal is moving, not stretching hard');
+    const OFF = REST('Off', 'Nothing planned. A short walk if you feel like moving.');
+    const lay = [WALK(30), MOB, WALK(30), MOB, WALK(30), WALK(45, 'Longer easy walk'), OFF];
+    plan = lay.map((p, i) => (known && ['recover', 'none'].includes(avail[i]) ? REST(avail[i] === 'recover' ? 'Recovery' : 'No training window', 'Nothing planned.') : known && avail[i] === 'evening' && p.kind === 'aerobic' ? WALK(Math.min(p.min, 30)) : p));
+    unplaced = [];
+  }
   const AVLAB = { open: 'Open day', afternoon: 'Afternoon free', evening: 'Evening only', morning: 'Morning only', recover: 'Recovery', none: 'No window' };
 
   // ---------- Apple Watch readiness (0–10, logged each morning by an iPhone Shortcut) ----------
@@ -409,7 +419,7 @@
   const doneLong = weekActs.some((w) => w.aerobic.some((a) => (a.moving_min || 0) >= longMin * 0.8));
 
   // ---------- header + tiles ----------
-  $('#phase-eyebrow').textContent = `${isFuture ? 'Planned · ' : isPast ? 'Past week · ' : ''}${phase.name} · week ${WK.weekNo} of ${WK.weeks}${deload ? ' · deload' : ''}${testWeek ? ' · test week' : ''}`;
+  $('#phase-eyebrow').textContent = `${isFuture ? 'Planned · ' : isPast ? 'Past week · ' : ''}${phase.name} · week ${WK.weekNo} of ${WK.weeks}${restWk ? ' · rest week' : ''}${deload ? ' · deload' : ''}${testWeek ? ' · test week' : ''}`;
   $('#week-title').innerHTML = `Week of <span class="grad">${d3.timeFormat('%b %-d')(monday)}</span>`;
   document.title = `Wheel Climbs — week of ${d3.timeFormat('%b %-d')(monday)}`;
 
@@ -430,7 +440,7 @@
       const a = el('a', 'wp-chip' + (+m === +monday ? ' on' : '') + (+m === +curMonday ? ' now' : '') + (m < curMonday ? ' past' : ''));
       a.href = wkLink(m);
       a.append(el('span', 'wp-n', 'Wk ' + wi.weekNo), el('span', 'wp-d', d3.timeFormat('%b %-d')(m)),
-        el('span', 'wp-f', +m === +curMonday ? 'now' : wi.test ? 'test' : wi.deload ? 'deload' : ''));
+        el('span', 'wp-f', +m === +curMonday ? 'now' : wi.rest ? 'rest' : wi.test ? 'test' : wi.deload ? 'deload' : ''));
       row.append(a);
     });
     pick.replaceChildren(nav, row);
@@ -439,7 +449,14 @@
   }
   $('#focus').textContent = phase.focus;
   const tile = (l, v, s, ok) => { const t = el('div', 'tile'); t.append(el('div', 'lab', l), el('div', 'num' + (ok ? ' ok' : ''), v), el('div', 'sub', s)); return t; };
-  $('#targets').replaceChildren(
+  if (restWk) $('#targets').replaceChildren(
+    tile('Easy walking', `${Math.round(doneAer)} / ${weekAer} min`, `Flat and easy, under ${z2lo} bpm`, doneAer >= weekAer),
+    tile('Climbing', 'Off', 'Rest week', false),
+    tile('Hangboard + strength', 'Off', 'Rest week', false),
+    tile('Long day', 'Off', 'Back next week', false),
+    tile('Readiness', rToday != null ? `${rToday}/10` : '—', rToday != null ? BAND(rToday) : isNow ? 'Not logged today' : 'Shown for the current week', rToday != null && rToday >= 5),
+  );
+  else $('#targets').replaceChildren(
     tile('Aerobic', `${Math.round(doneAer)} / ${weekAer} min`, `Mostly ${z2lo}–${z2hi} bpm`, doneAer >= weekAer),
     tile('Climbing days', `${doneClimb} / ${climbTarget}`, climb.map((c) => c.title.split(' · ')[0].split(' + ')[0]).join(', ').slice(0, 48), doneClimb >= climbTarget),
     tile('Strength', `${doneStr} / 1`, focus.map((k) => AREAS[k][0]).join(' + '), doneStr >= 1),
@@ -552,6 +569,14 @@
   if (readinessNote) why.unshift(readinessNote);
   if (isFuture) why.unshift('This is a projection. Volume, the drift-test schedule and the strength rotation assume the weeks in between go as planned, so it firms up as the week gets closer. Work availability only shows once it is on the calendar.');
   if (isPast) why.unshift('A past week, rebuilt from the data as of its Monday, with what got logged matched against it.');
+  if (restWk) {
+    why.length = 0;
+    why.push(`Rest week (week ${WK.weekNo} of ${phase.name.split(' · ')[0]}): no climbing, hangboard, strength or tests. Easy walks and gentle mobility only, so things settle before training picks back up.`,
+      'If something is still bothering you by the weekend, give it more days rather than pushing into next week. Back to the plan means pain-free in daily life first.',
+      'Coming back, start easy: a session of moderate routes or boulders before anything steep or near your limit, and the strength day before any max efforts.',
+      `The block count doesn't move: next week is week ${WK.weekNo + 1}, and the aerobic target eases back up from this lighter week instead of jumping.`);
+    if (isPast) why.unshift('A past week, rebuilt from the data as of its Monday, with what got logged matched against it.');
+  }
   $('#why-list').replaceChildren(...why.map((t) => el('li', null, t)));
 
   // ---------- phase strip ----------

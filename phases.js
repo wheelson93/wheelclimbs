@@ -37,6 +37,8 @@ window.WC = {
   ],
   // Mondays of the weeks with the full test session (max hang, 2-rep-max pull-up, 60% repeaters, side split).
   testWeeks: ['2026-12-07', '2027-03-01', '2027-05-24', '2027-08-16'],
+  // Mondays of rest weeks taken off the plan (easy walks and gentle mobility only). The block count carries on as usual.
+  restWeeks: ['2026-12-21'],
 };
 WC.phaseOn = function (isoDate) {
   const ps = WC.phases;
@@ -51,6 +53,6 @@ WC.weekInfo = function (mondayIso) {
   const next = WC.phases[WC.phases.indexOf(p) + 1];
   const isLast = weekNo >= weeks;
   const deload = ['base', 'build'].includes(p.type) && p.cycle !== 'now' && weekNo % 4 === 0 && !(isLast && next && ['taper', 'peak'].includes(next.type));
-  return { phase: p, weekNo: Math.max(1, weekNo), weeks: Math.max(1, weeks), deload, test: WC.testWeeks.includes(mondayIso) };
+  return { phase: p, weekNo: Math.max(1, weekNo), weeks: Math.max(1, weeks), deload, test: WC.testWeeks.includes(mondayIso), rest: (WC.restWeeks || []).includes(mondayIso) };
 };
 WC.TYPE_LABEL = { prep: 'Prep', base: 'Base', build: 'Build', taper: 'Taper', peak: 'Peak', recover: 'Recover' };
