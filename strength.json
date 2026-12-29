@@ -4,6 +4,15 @@
  "bodyweight_source": "Strava profile",
  "sessions": [
   {
+   "id": "21502185676",
+   "date": "2026-12-28",
+   "name": "Afternoon Weight Training",
+   "sport": "WeightTraining",
+   "minutes": 20.7,
+   "entries": [],
+   "skipped": []
+  },
+  {
    "id": "21384358718",
    "date": "2026-12-17",
    "name": "Evening Weight Training",

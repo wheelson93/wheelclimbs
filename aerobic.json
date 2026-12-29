@@ -50,6 +50,24 @@
  ],
  "activities": [
   {
+   "id": "21502697276",
+   "date": "2026-12-28",
+   "name": "Afternoon Walk",
+   "sport": "Walk",
+   "mi": 3.445,
+   "moving_min": 45.8,
+   "elapsed_min": 45.8,
+   "vert_ft": 194,
+   "avg_hr": 115,
+   "zones_min": [
+    23.8,
+    17.2,
+    4.7,
+    0.0
+   ],
+   "rpe_checked": "2026-12-28"
+  },
+  {
    "id": "21357972867",
    "date": "2026-12-15",
    "name": "Noodle walk",
@@ -729,6 +747,14 @@
   }
  ],
  "sessions": [
+  {
+   "id": "21502185676",
+   "date": "2026-12-28",
+   "sport": "WeightTraining",
+   "name": "Afternoon Weight Training",
+   "minutes": 20.7,
+   "rpe_checked": "2026-12-28"
+  },
   {
    "id": "21384358718",
    "date": "2026-12-17",
