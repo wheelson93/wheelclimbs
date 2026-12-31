@@ -748,6 +748,15 @@
  ],
  "sessions": [
   {
+   "id": "21528288764",
+   "date": "2026-12-30",
+   "sport": "RockClimbing",
+   "name": "Afternoon Rock Climb",
+   "minutes": 58.9,
+   "rpe_checked": "2026-12-30",
+   "climb_checked": "2026-12-30"
+  },
+  {
    "id": "21502185676",
    "date": "2026-12-28",
    "sport": "WeightTraining",
