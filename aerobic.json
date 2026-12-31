@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "source": "Strava API (nightly sync)",
  "thresholds": {
   "aet": 130,
@@ -65,7 +65,7 @@
     4.7,
     0.0
    ],
-   "rpe_checked": "2026-12-30"
+   "rpe_checked": "2026-12-31"
   },
   {
    "id": "21357972867",
@@ -753,8 +753,8 @@
    "sport": "RockClimbing",
    "name": "Afternoon Rock Climb",
    "minutes": 58.9,
-   "rpe_checked": "2026-12-30",
-   "climb_checked": "2026-12-30"
+   "rpe_checked": "2026-12-31",
+   "climb_checked": "2026-12-31"
   },
   {
    "id": "21502185676",
@@ -762,7 +762,7 @@
    "sport": "WeightTraining",
    "name": "Afternoon Weight Training",
    "minutes": 20.7,
-   "rpe_checked": "2026-12-30"
+   "rpe_checked": "2026-12-31"
   },
   {
    "id": "21384358718",
