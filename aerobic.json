@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "source": "Strava API (nightly sync)",
  "thresholds": {
   "aet": 130,
@@ -753,8 +753,8 @@
    "sport": "RockClimbing",
    "name": "Afternoon Rock Climb",
    "minutes": 58.9,
-   "rpe_checked": "2026-12-31",
-   "climb_checked": "2026-12-31"
+   "rpe_checked": "2027-01-01",
+   "climb_checked": "2027-01-01"
   },
   {
    "id": "21502185676",
